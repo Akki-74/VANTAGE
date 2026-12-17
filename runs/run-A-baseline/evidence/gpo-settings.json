@@ -1,0 +1,8 @@
+{
+  "gpo_name": "GPO-Tier0-Logon-Isolation",
+  "linked": false,
+  "target_ou": "OU=Workstations,DC=corp,DC=vantage,DC=local",
+  "deny_interactive_logon_on_wks": [],
+  "deny_rdp_logon_on_wks": [],
+  "protected_users_enforced": false
+}

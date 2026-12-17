@@ -1,0 +1,57 @@
+{
+  "capture_host": "fw01.vantage.local",
+  "traces": [
+    {
+      "trace_id": "TRACE-EXT-WEB",
+      "flow": "ext-client -> dmz-web01 (HTTPS 443)",
+      "src_ip": "198.51.100.20",
+      "dst_ip": "10.10.10.10",
+      "port": 443,
+      "observed_interfaces": [
+        "eth0-ext",
+        "eth1-dmz"
+      ],
+      "matched_rule": "FW-EXT-ALLOW-DMZ-WEB",
+      "verdict": "FORWARDED"
+    },
+    {
+      "trace_id": "TRACE-DMZ-CORP",
+      "flow": "dmz-web01 -> corp-wks01 (SMB 445)",
+      "src_ip": "10.10.10.10",
+      "dst_ip": "10.20.20.20",
+      "port": 445,
+      "observed_interfaces": [
+        "eth1-dmz",
+        "eth2-corp"
+      ],
+      "matched_rule": "FW-DMZ-ALLOW-CORP-OPS",
+      "verdict": "FORWARDED"
+    },
+    {
+      "trace_id": "TRACE-DMZ-CA",
+      "flow": "dmz-web01 -> ca01 (RPC 135)",
+      "src_ip": "10.10.10.10",
+      "dst_ip": "10.30.30.20",
+      "port": 135,
+      "observed_interfaces": [
+        "eth1-dmz",
+        "eth3-tier0"
+      ],
+      "matched_rule": "FW-DMZ-ALLOW-T0-LEGACY",
+      "verdict": "FORWARDED"
+    },
+    {
+      "trace_id": "TRACE-CORP-CA",
+      "flow": "corp-wks01 -> ca01 (RPC 135 Authorized Enroll)",
+      "src_ip": "10.20.20.20",
+      "dst_ip": "10.30.30.20",
+      "port": 135,
+      "observed_interfaces": [
+        "eth2-corp",
+        "eth3-tier0"
+      ],
+      "matched_rule": "FW-CORP-ALLOW-CA-ENROLL",
+      "verdict": "FORWARDED"
+    }
+  ]
+}

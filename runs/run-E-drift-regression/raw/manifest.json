@@ -1,0 +1,11 @@
+{
+  "run_id": "run-E-drift-regression",
+  "run_label": "Post-Retest Drift Fixture (Re-introduced FW-DMZ-ALLOW-CORP-OPS)",
+  "timestamp_utc": "2026-12-16T14:00:00Z",
+  "evidence_mode": "synthetic",
+  "provenance_notice": "Explicitly labeled synthetic lab fixture matching production v1 raw telemetry schema; replace raw/ exports with live VM logs and re-run `vantage ingest`.",
+  "network_policy": "drift",
+  "network_version": "1.1.1-drift",
+  "identity_policy": "hardened",
+  "identity_version": "1.1.0-hardened"
+}

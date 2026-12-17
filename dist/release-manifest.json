@@ -1,0 +1,23 @@
+{
+  "generated_artifacts": [
+    "architecture-zones-and-tiers.mmd",
+    "architecture-zones-and-tiers.svg",
+    "attack-path-baseline-vs-hardened.svg",
+    "attack-path-graphs.mmd",
+    "comparison-summary.json",
+    "enterprise-pentest-and-remediation-report.md",
+    "evidence-index.json",
+    "evidence-index.md",
+    "index.html",
+    "regression-diff.json",
+    "release-manifest.json",
+    "routing-packet-trace.svg",
+    "segmentation-and-routing-dossier.md"
+  ],
+  "run_ids": [
+    "run-A-baseline",
+    "run-B-network-hardened",
+    "run-C-identity-hardened",
+    "run-D-combined-hardened"
+  ]
+}

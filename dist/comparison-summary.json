@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "generated_utc": "2026-12-16T22:00:03.610714Z",
+  "runs": [
+    {
+      "run_id": "run-A-baseline",
+      "run_label": "Baseline (Unsegmented Network + Baseline AD/AD CS)",
+      "evidence_mode": "synthetic",
+      "network_policy": "baseline",
+      "network_version": "1.0.0-baseline",
+      "identity_policy": "baseline",
+      "identity_version": "1.0.0-baseline",
+      "unexpected_allowed": 6,
+      "total_deny_tests": 6,
+      "exposed_tier0_pairs": 9,
+      "total_tier0_pairs": 9,
+      "active_paths": 14,
+      "service_pass_rate_pct": 100.0,
+      "evidence_coverage_pct": 100.0
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "run_label": "Network Hardened Only (Baseline AD/AD CS)",
+      "evidence_mode": "synthetic",
+      "network_policy": "hardened",
+      "network_version": "1.1.0-hardened",
+      "identity_policy": "baseline",
+      "identity_version": "1.0.0-baseline",
+      "unexpected_allowed": 0,
+      "total_deny_tests": 6,
+      "exposed_tier0_pairs": 6,
+      "total_tier0_pairs": 9,
+      "active_paths": 6,
+      "service_pass_rate_pct": 100.0,
+      "evidence_coverage_pct": 100.0
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "run_label": "Identity Hardened Only (Baseline Network)",
+      "evidence_mode": "synthetic",
+      "network_policy": "baseline",
+      "network_version": "1.0.0-baseline",
+      "identity_policy": "hardened",
+      "identity_version": "1.1.0-hardened",
+      "unexpected_allowed": 6,
+      "total_deny_tests": 6,
+      "exposed_tier0_pairs": 0,
+      "total_tier0_pairs": 9,
+      "active_paths": 0,
+      "service_pass_rate_pct": 100.0,
+      "evidence_coverage_pct": 100.0
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "run_label": "Combined Controls (Hardened Network + Hardened AD/AD CS)",
+      "evidence_mode": "synthetic",
+      "network_policy": "hardened",
+      "network_version": "1.1.0-hardened",
+      "identity_policy": "hardened",
+      "identity_version": "1.1.0-hardened",
+      "unexpected_allowed": 0,
+      "total_deny_tests": 6,
+      "exposed_tier0_pairs": 0,
+      "total_tier0_pairs": 9,
+      "active_paths": 0,
+      "service_pass_rate_pct": 100.0,
+      "evidence_coverage_pct": 100.0
+    }
+  ]
+}

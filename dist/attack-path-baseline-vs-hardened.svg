@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1220" viewBox="0 0 1120 1220">
+<rect width="1120" height="1220" fill="#f1f5f9"/>
+<defs>
+  <marker id="arrow-top" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#334155"/></marker>
+  <marker id="arrow-muted-top" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+  <marker id="arrow-bot" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#334155"/></marker>
+  <marker id="arrow-muted-bot" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+</defs>
+<text x="24" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#0f172a">VANTAGE — Before vs. After Attack-Path Comparison (Fixed Topology Layout)</text>
+<text x="24" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Legend: Solid Red = Exposed Network Flow | Solid Blue = Approved Flow | Dashed Purple = Inferred AD/AD CS Permission | Dotted Amber = Explicit Assumption | Solid Teal = PAW Admin | Gray Dashed = Denied/Removed</text>
+<g transform="translate(0,64)">
+<rect x="12" y="8" width="1096" height="560" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="28" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">BEFORE · run-A-baseline (Baseline (Unsegmented Network + Baseline AD/AD CS))</text>
+<text x="28" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Mode: synthetic | Unexpected Cross-Zone: 6/6 | Exposed Tier-0 Pairs: 9/9 | Service Preservation: 100.0% | Evidence Coverage: 100.0%</text>
+<rect x="24" y="68" width="155" height="486" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="34" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">External</text>
+<rect x="190" y="68" width="195" height="486" rx="8" fill="#fffbeb" stroke="#e2e8f0" stroke-width="1"/>
+<text x="200" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Zone 1 · DMZ (Tier-2)</text>
+<rect x="398" y="68" width="215" height="486" rx="8" fill="#eff6ff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="408" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Zone 2 · Corporate (Tier-1)</text>
+<rect x="626" y="68" width="470" height="486" rx="8" fill="#fdf2f8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="636" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Zone 3 · Tier-0 &amp; Shared Admin</text>
+<path d="M 90.0 145.0 Q 187.5 127.0 285.0 145.0" fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="153.5" y="123.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#2563eb" stroke-width="0.6"/>
+<text x="187.5" y="133.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#2563eb">E01 (ALLOW)</text>
+<path d="M 285.0 145.0 Q 392.5 132.5 500.0 120.0" fill="none" stroke="#dc2626" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="358.5" y="119.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#dc2626" stroke-width="0.6"/>
+<text x="392.5" y="129.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#dc2626">E02 (EXPOSED)</text>
+<path d="M 285.0 145.0 Q 515.0 148.0 745.0 115.0" fill="none" stroke="#dc2626" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="481.0" y="126.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#dc2626" stroke-width="0.6"/>
+<text x="515.0" y="136.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#dc2626">E03 (EXPOSED)</text>
+<path d="M 285.0 145.0 Q 635.0 114.5 985.0 120.0" fill="none" stroke="#dc2626" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="601.0" y="110.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#dc2626" stroke-width="0.6"/>
+<text x="635.0" y="120.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#dc2626">E04 (EXPOSED)</text>
+<path d="M 500.0 120.0 Q 500.0 192.5 500.0 265.0" fill="none" stroke="#d97706" stroke-width="2.2" opacity="0.92" stroke-dasharray="2,4" marker-end="url(#arrow-top)"/>
+<rect x="466.0" y="179.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#d97706" stroke-width="0.6"/>
+<text x="500.0" y="189.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#d97706">E05 (ASSUMED)</text>
+<path d="M 500.0 120.0 Q 500.0 280.5 500.0 405.0" fill="none" stroke="#d97706" stroke-width="2.2" opacity="0.92" stroke-dasharray="2,4" marker-end="url(#arrow-top)"/>
+<rect x="466.0" y="258.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#d97706" stroke-width="0.6"/>
+<text x="500.0" y="268.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#d97706">E06 (ASSUMED)</text>
+<path d="M 500.0 120.0 Q 742.5 102.0 985.0 120.0" fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="708.5" y="98.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#2563eb" stroke-width="0.6"/>
+<text x="742.5" y="108.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#2563eb">E07 (ALLOW)</text>
+<path d="M 500.0 120.0 Q 622.5 117.5 745.0 115.0" fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="588.5" y="104.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#2563eb" stroke-width="0.6"/>
+<text x="622.5" y="114.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#2563eb">E08 (ALLOW)</text>
+<path d="M 500.0 265.0 Q 622.5 278.0 745.0 255.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-top)"/>
+<rect x="588.5" y="256.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="622.5" y="266.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E09 (IDENTITY)</text>
+<path d="M 745.0 255.0 Q 865.0 244.5 985.0 270.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-top)"/>
+<rect x="831.0" y="240.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="865.0" y="250.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E10 (IDENTITY)</text>
+<path d="M 500.0 405.0 Q 622.5 400.0 745.0 395.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-top)"/>
+<rect x="588.5" y="387.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="622.5" y="397.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E11 (IDENTITY)</text>
+<path d="M 745.0 395.0 Q 865.0 350.5 985.0 270.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-top)"/>
+<rect x="831.0" y="328.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="865.0" y="338.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E12 (IDENTITY)</text>
+<path d="M 985.0 270.0 Q 985.0 319.5 985.0 405.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-top)"/>
+<rect x="951.0" y="315.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="985.0" y="325.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E13 (IDENTITY)</text>
+<path d="M 985.0 270.0 Q 985.0 390.0 985.0 510.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-top)"/>
+<rect x="951.0" y="377.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="985.0" y="387.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E14 (IDENTITY)</text>
+<path d="M 745.0 505.0 Q 865.0 473.0 985.0 405.0" fill="none" stroke="#059669" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="831.0" y="451.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#059669" stroke-width="0.6"/>
+<text x="865.0" y="461.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#059669">E15 (PAW)</text>
+<path d="M 745.0 505.0 Q 865.0 489.5 985.0 510.0" fill="none" stroke="#059669" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="831.0" y="485.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#059669" stroke-width="0.6"/>
+<text x="865.0" y="495.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#059669">E16 (PAW)</text>
+<path d="M 500.0 120.0 Q 742.5 262.5 985.0 405.0" fill="none" stroke="#dc2626" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="708.5" y="249.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#dc2626" stroke-width="0.6"/>
+<text x="742.5" y="259.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#dc2626">E17 (EXPOSED)</text>
+<path d="M 500.0 120.0 Q 742.5 333.0 985.0 510.0" fill="none" stroke="#dc2626" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-top)"/>
+<rect x="708.5" y="311.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#dc2626" stroke-width="0.6"/>
+<text x="742.5" y="321.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#dc2626">E18 (EXPOSED)</text>
+<rect x="16.0" y="121.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="90.0" y="141.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">ext-client</text>
+<text x="90.0" y="155.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">198.51.100.20</text>
+<rect x="211.0" y="121.0" width="148" height="48" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="285.0" y="141.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">dmz-web01</text>
+<text x="285.0" y="155.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Assumed Foothold)</text>
+<rect x="426.0" y="96.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="500.0" y="116.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">corp-wks01</text>
+<text x="500.0" y="130.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">10.20.20.20</text>
+<rect x="426.0" y="241.0" width="148" height="48" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="500.0" y="261.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">CORP\j.miller</text>
+<text x="500.0" y="275.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Low-Priv User)</text>
+<rect x="426.0" y="381.0" width="148" height="48" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="500.0" y="401.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">CORP\l.ortiz</text>
+<text x="500.0" y="415.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Corp-Support)</text>
+<rect x="671.0" y="91.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="745.0" y="111.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">ca01</text>
+<text x="745.0" y="125.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">10.30.30.20 (AD CS)</text>
+<rect x="671.0" y="231.0" width="148" height="48" rx="8" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="745.0" y="251.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Template:</text>
+<text x="745.0" y="265.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">Vantage-UserAuth</text>
+<rect x="671.0" y="371.0" width="148" height="48" rx="8" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="745.0" y="391.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">AD Object:</text>
+<text x="745.0" y="405.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">OU=Tier0 / Tier0-Ops</text>
+<rect x="671.0" y="481.0" width="148" height="48" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="745.0" y="501.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">adm-paw01</text>
+<text x="745.0" y="515.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 PAW)</text>
+<rect x="911.0" y="96.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="985.0" y="116.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">dc01</text>
+<text x="985.0" y="130.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">10.30.30.10 (DC)</text>
+<rect x="911.0" y="246.0" width="148" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="985.0" y="266.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">CORP\Domain Admins</text>
+<text x="985.0" y="280.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 Control)</text>
+<rect x="911.0" y="381.0" width="148" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="985.0" y="401.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">dc01 Admin Plane</text>
+<text x="985.0" y="415.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 Target)</text>
+<rect x="911.0" y="486.0" width="148" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="985.0" y="506.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">ca01 Admin Plane</text>
+<text x="985.0" y="520.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 Target)</text>
+</g>
+<g transform="translate(0,642)">
+<rect x="12" y="8" width="1096" height="560" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="28" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">AFTER · run-D-combined-hardened (Combined Controls (Hardened Network + Hardened AD/AD CS))</text>
+<text x="28" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Mode: synthetic | Unexpected Cross-Zone: 0/6 | Exposed Tier-0 Pairs: 0/9 | Service Preservation: 100.0% | Evidence Coverage: 100.0%</text>
+<rect x="24" y="68" width="155" height="486" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="34" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">External</text>
+<rect x="190" y="68" width="195" height="486" rx="8" fill="#fffbeb" stroke="#e2e8f0" stroke-width="1"/>
+<text x="200" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Zone 1 · DMZ (Tier-2)</text>
+<rect x="398" y="68" width="215" height="486" rx="8" fill="#eff6ff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="408" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Zone 2 · Corporate (Tier-1)</text>
+<rect x="626" y="68" width="470" height="486" rx="8" fill="#fdf2f8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="636" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Zone 3 · Tier-0 &amp; Shared Admin</text>
+<path d="M 90.0 145.0 Q 187.5 127.0 285.0 145.0" fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-bot)"/>
+<rect x="153.5" y="123.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#2563eb" stroke-width="0.6"/>
+<text x="187.5" y="133.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#2563eb">E01 (ALLOW)</text>
+<path d="M 285.0 145.0 Q 392.5 132.5 500.0 120.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="358.5" y="119.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="392.5" y="129.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E02 (DENIED)</text>
+<path d="M 285.0 145.0 Q 515.0 148.0 745.0 115.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="481.0" y="126.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="515.0" y="136.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E03 (DENIED)</text>
+<path d="M 285.0 145.0 Q 635.0 114.5 985.0 120.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="601.0" y="110.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="635.0" y="120.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E04 (DENIED)</text>
+<path d="M 500.0 120.0 Q 500.0 192.5 500.0 265.0" fill="none" stroke="#d97706" stroke-width="2.2" opacity="0.92" stroke-dasharray="2,4" marker-end="url(#arrow-bot)"/>
+<rect x="466.0" y="179.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#d97706" stroke-width="0.6"/>
+<text x="500.0" y="189.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#d97706">E05 (ASSUMED)</text>
+<path d="M 500.0 120.0 Q 500.0 280.5 500.0 405.0" fill="none" stroke="#d97706" stroke-width="2.2" opacity="0.92" stroke-dasharray="2,4" marker-end="url(#arrow-bot)"/>
+<rect x="466.0" y="258.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#d97706" stroke-width="0.6"/>
+<text x="500.0" y="268.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#d97706">E06 (ASSUMED)</text>
+<path d="M 500.0 120.0 Q 742.5 102.0 985.0 120.0" fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-bot)"/>
+<rect x="708.5" y="98.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#2563eb" stroke-width="0.6"/>
+<text x="742.5" y="108.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#2563eb">E07 (ALLOW)</text>
+<path d="M 500.0 120.0 Q 622.5 117.5 745.0 115.0" fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-bot)"/>
+<rect x="588.5" y="104.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#2563eb" stroke-width="0.6"/>
+<text x="622.5" y="114.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#2563eb">E08 (ALLOW)</text>
+<path d="M 500.0 265.0 Q 622.5 278.0 745.0 255.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="588.5" y="256.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="622.5" y="266.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E09 (DENIED)</text>
+<path d="M 745.0 255.0 Q 865.0 244.5 985.0 270.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="831.0" y="240.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="865.0" y="250.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E10 (DENIED)</text>
+<path d="M 500.0 405.0 Q 622.5 400.0 745.0 395.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="588.5" y="387.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="622.5" y="397.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E11 (DENIED)</text>
+<path d="M 745.0 395.0 Q 865.0 350.5 985.0 270.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="831.0" y="328.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="865.0" y="338.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E12 (DENIED)</text>
+<path d="M 985.0 270.0 Q 985.0 319.5 985.0 405.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-bot)"/>
+<rect x="951.0" y="315.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="985.0" y="325.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E13 (IDENTITY)</text>
+<path d="M 985.0 270.0 Q 985.0 390.0 985.0 510.0" fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.92" stroke-dasharray="7,4" marker-end="url(#arrow-bot)"/>
+<rect x="951.0" y="377.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#9333ea" stroke-width="0.6"/>
+<text x="985.0" y="387.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#9333ea">E14 (IDENTITY)</text>
+<path d="M 745.0 505.0 Q 865.0 473.0 985.0 405.0" fill="none" stroke="#059669" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-bot)"/>
+<rect x="831.0" y="451.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#059669" stroke-width="0.6"/>
+<text x="865.0" y="461.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#059669">E15 (PAW)</text>
+<path d="M 745.0 505.0 Q 865.0 489.5 985.0 510.0" fill="none" stroke="#059669" stroke-width="2.2" opacity="0.92" marker-end="url(#arrow-bot)"/>
+<rect x="831.0" y="485.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#059669" stroke-width="0.6"/>
+<text x="865.0" y="495.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#059669">E16 (PAW)</text>
+<path d="M 500.0 120.0 Q 742.5 262.5 985.0 405.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="708.5" y="249.5" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="742.5" y="259.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E17 (DENIED)</text>
+<path d="M 500.0 120.0 Q 742.5 333.0 985.0 510.0" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" stroke-dasharray="5,5" marker-end="url(#arrow-muted-bot)"/>
+<rect x="708.5" y="311.0" width="68" height="13" rx="3" fill="#ffffff" opacity="0.88" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="742.5" y="321.0" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="600" fill="#94a3b8">E18 (DENIED)</text>
+<rect x="16.0" y="121.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="90.0" y="141.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">ext-client</text>
+<text x="90.0" y="155.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">198.51.100.20</text>
+<rect x="211.0" y="121.0" width="148" height="48" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="285.0" y="141.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">dmz-web01</text>
+<text x="285.0" y="155.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Assumed Foothold)</text>
+<rect x="426.0" y="96.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="500.0" y="116.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">corp-wks01</text>
+<text x="500.0" y="130.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">10.20.20.20</text>
+<rect x="426.0" y="241.0" width="148" height="48" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="500.0" y="261.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">CORP\j.miller</text>
+<text x="500.0" y="275.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Low-Priv User)</text>
+<rect x="426.0" y="381.0" width="148" height="48" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="500.0" y="401.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">CORP\l.ortiz</text>
+<text x="500.0" y="415.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Corp-Support)</text>
+<rect x="671.0" y="91.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="745.0" y="111.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">ca01</text>
+<text x="745.0" y="125.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">10.30.30.20 (AD CS)</text>
+<rect x="671.0" y="231.0" width="148" height="48" rx="8" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="745.0" y="251.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Template:</text>
+<text x="745.0" y="265.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">Vantage-UserAuth</text>
+<rect x="671.0" y="371.0" width="148" height="48" rx="8" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="745.0" y="391.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">AD Object:</text>
+<text x="745.0" y="405.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">OU=Tier0 / Tier0-Ops</text>
+<rect x="671.0" y="481.0" width="148" height="48" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="745.0" y="501.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">adm-paw01</text>
+<text x="745.0" y="515.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 PAW)</text>
+<rect x="911.0" y="96.0" width="148" height="48" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="985.0" y="116.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">dc01</text>
+<text x="985.0" y="130.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">10.30.30.10 (DC)</text>
+<rect x="911.0" y="246.0" width="148" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="985.0" y="266.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">CORP\Domain Admins</text>
+<text x="985.0" y="280.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 Control)</text>
+<rect x="911.0" y="381.0" width="148" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="985.0" y="401.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">dc01 Admin Plane</text>
+<text x="985.0" y="415.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 Target)</text>
+<rect x="911.0" y="486.0" width="148" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="985.0" y="506.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">ca01 Admin Plane</text>
+<text x="985.0" y="520.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="500" fill="#0f172a">(Tier-0 Target)</text>
+</g>
+</svg>

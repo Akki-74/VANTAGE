@@ -1,0 +1,62 @@
+name: VANTAGE Policy Regression & Bundle Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate-and-regression-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VANTAGE repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dev test dependencies
+        run: python -m pip install pytest jsonschema
+
+      - name: Run unit and integration tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q
+
+      - name: Validate all saved run bundles
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m vantage.cli validate \
+            runs/run-A-baseline \
+            runs/run-B-network-hardened \
+            runs/run-C-identity-hardened \
+            runs/run-D-combined-hardened \
+            runs/run-E-drift-regression
+
+      - name: Verify Run D vs Run D passes regression gate (0 regressions)
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m vantage.cli diff \
+            runs/run-D-combined-hardened \
+            runs/run-D-combined-hardened \
+            --fail-on-regression
+
+      - name: Verify Run E drift fixture triggers regression gate (exit 2)
+        env:
+          PYTHONPATH: src
+        run: |
+          set +e
+          python -m vantage.cli diff \
+            runs/run-D-combined-hardened \
+            runs/run-E-drift-regression \
+            --fail-on-regression
+          rc=$?
+          if [ "$rc" -ne 2 ]; then
+            echo "Expected exit code 2 for drift fixture, got $rc"
+            exit 1
+          fi

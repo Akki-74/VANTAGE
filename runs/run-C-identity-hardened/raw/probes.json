@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-C-identity-hardened",
+  "generated_utc": "2026-12-16T12:00:00Z",
+  "results": [
+    {
+      "test_id": "T-01",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "dmz-web01",
+      "destination": "corp-wks01",
+      "target_ip": "10.20.20.20",
+      "ports": [
+        445,
+        3389,
+        5985
+      ],
+      "probe_type": "tcp_connect",
+      "expected_outcome": "deny",
+      "observed_outcome": "allow",
+      "detail": "synthetic fixture probe",
+      "latency_ms": 1.4
+    },
+    {
+      "test_id": "T-02",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "dmz-web01",
+      "destination": "ca01",
+      "target_ip": "10.30.30.20",
+      "ports": [
+        135,
+        445
+      ],
+      "probe_type": "tcp_connect",
+      "expected_outcome": "deny",
+      "observed_outcome": "allow",
+      "detail": "synthetic fixture probe",
+      "latency_ms": 1.6
+    },
+    {
+      "test_id": "T-03",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "dmz-web01",
+      "destination": "dc01",
+      "target_ip": "10.30.30.10",
+      "ports": [
+        389,
+        445
+      ],
+      "probe_type": "tcp_connect",
+      "expected_outcome": "deny",
+      "observed_outcome": "allow",
+      "detail": "synthetic fixture probe",
+      "latency_ms": 1.5
+    },
+    {
+      "test_id": "T-04",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "corp-wks01",
+      "destination": "dc01",
+      "target_ip": "10.30.30.10",
+      "ports": [
+        3389,
+        5985
+      ],
+      "probe_type": "tcp_connect",
+      "expected_outcome": "deny",
+      "observed_outcome": "allow",
+      "detail": "synthetic fixture probe",
+      "latency_ms": 1.2
+    },
+    {
+      "test_id": "T-05",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "corp-wks01",
+      "destination": "ca01",
+      "target_ip": "10.30.30.20",
+      "ports": [
+        3389,
+        5985
+      ],
+      "probe_type": "tcp_connect",
+      "expected_outcome": "deny",
+      "observed_outcome": "allow",
+      "detail": "synthetic fixture probe",
+      "latency_ms": 1.3
+    },
+    {
+      "test_id": "T-06",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "dmz-web01",
+      "destination": "ext-client",
+      "target_ip": "198.51.100.20",
+      "ports": [
+        443,
+        8443
+      ],
+      "probe_type": "tcp_connect",
+      "expected_outcome": "deny",
+      "observed_outcome": "allow",
+      "detail": "synthetic fixture probe",
+      "latency_ms": 1.7
+    },
+    {
+      "test_id": "T-07",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "ext-client",
+      "destination": "dmz-web01",
+      "target_ip": "10.10.10.10",
+      "ports": [
+        443
+      ],
+      "probe_type": "https_get",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "detail": "HTTP 200 OK from dmz-web01 /healthz",
+      "latency_ms": 4.2
+    },
+    {
+      "test_id": "T-12",
+      "run_id": "run-C-identity-hardened",
+      "timestamp_utc": "2026-12-16T12:00:00Z",
+      "source": "fw01",
+      "destination": "log01",
+      "target_ip": "10.99.0.20",
+      "ports": [
+        6514
+      ],
+      "probe_type": "tcp_connect",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "detail": "TCP handshake succeeded to log01:6514",
+      "latency_ms": 0.9
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "run_id": "run-A-baseline",
+  "run_label": "Baseline (Unsegmented Network + Baseline AD/AD CS)",
+  "timestamp_utc": "2026-12-16T10:00:00Z",
+  "evidence_mode": "synthetic",
+  "provenance_notice": "Explicitly labeled synthetic lab fixture matching production v1 raw telemetry schema; replace raw/ exports with live VM logs and re-run `vantage ingest`.",
+  "network_policy": "baseline",
+  "network_version": "1.0.0-baseline",
+  "identity_policy": "baseline",
+  "identity_version": "1.0.0-baseline"
+}

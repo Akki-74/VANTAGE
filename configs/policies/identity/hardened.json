@@ -1,0 +1,28 @@
+{
+  "policy_id": "id-hardened",
+  "version": "1.1.0-hardened",
+  "description": "Hardened identity configuration narrowing AD CS enrollment, enforcing directory-derived subjects, removing Tier-0 OU WriteDacl, and applying Tier-0 workstation logon isolation GPO.",
+  "adcs_templates": {
+    "Vantage-UserAuth": {
+      "enrollee_supplies_subject": false,
+      "subject_from_directory": true,
+      "client_authentication_eku": true,
+      "ekus": ["1.3.6.1.5.5.7.3.2"],
+      "manager_approval_required": false,
+      "enrollment_principals": ["CORP\\Enroll-AuthorizedUsers"],
+      "authorized_identities": ["id:corp\\enroll-valid"]
+    }
+  },
+  "directory_acls": {
+    "OU=Tier0,DC=corp,DC=vantage,DC=local": {
+      "overbroad_aces": []
+    }
+  },
+  "gpo_tier0_isolation": {
+    "gpo_name": "GPO-Tier0-Logon-Isolation",
+    "linked": true,
+    "deny_interactive_logon_on_wks": ["CORP\\Domain Admins", "CORP\\Enterprise Admins", "CORP\\t0-admin"],
+    "deny_rdp_logon_on_wks": ["CORP\\Domain Admins", "CORP\\Enterprise Admins", "CORP\\t0-admin"],
+    "protected_users_enforced": true
+  }
+}

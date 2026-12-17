@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="620" viewBox="0 0 1060 620">
+  <rect width="1060" height="620" fill="#f8fafc"/>
+  <text x="28" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#0f172a">VANTAGE — Network Zones vs. Administrative Privilege Tiers</text>
+  <text x="28" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Layer 1 enforces IP/Port reachability via fw01; Layer 2 enforces Identity, AD CS, and GPO logon boundaries (Microsoft Enterprise Access Model).</text>
+
+  <!-- Layer 1 -->
+  <rect x="24" y="74" width="1012" height="245" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1e293b">Layer 1 · Network Segmentation &amp; Firewall Routing (fw01)</text>
+  <rect x="44" y="118" width="170" height="175" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="129" y="142" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700">External (eth0-ext)</text>
+  <text x="129" y="162" text-anchor="middle" font-family="Consolas" font-size="11">198.51.100.0/24</text>
+  <text x="129" y="190" text-anchor="middle" font-family="Segoe UI" font-size="11">ext-client (.20)</text>
+
+  <rect x="244" y="118" width="175" height="175" rx="8" fill="#fffbeb" stroke="#d97706"/>
+  <text x="331" y="142" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700">Zone 1 · DMZ (eth1-dmz)</text>
+  <text x="331" y="162" text-anchor="middle" font-family="Consolas" font-size="11">10.10.10.0/24</text>
+  <text x="331" y="190" text-anchor="middle" font-family="Segoe UI" font-size="11">dmz-web01 (.10)</text>
+  <text x="331" y="212" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#92400e">Single-homed; egress denied</text>
+
+  <rect x="450" y="118" width="195" height="175" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="547" y="142" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700">Zone 2 · Corporate (eth2)</text>
+  <text x="547" y="162" text-anchor="middle" font-family="Consolas" font-size="11">10.20.20.0/24</text>
+  <text x="547" y="190" text-anchor="middle" font-family="Segoe UI" font-size="11">corp-wks01 (.20)</text>
+  <text x="547" y="212" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#1e40af">AD DS + CA RPC only</text>
+
+  <rect x="676" y="118" width="185" height="175" rx="8" fill="#fdf2f8" stroke="#be185d"/>
+  <text x="768" y="142" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700">Zone 3 · Tier-0 (eth3)</text>
+  <text x="768" y="162" text-anchor="middle" font-family="Consolas" font-size="11">10.30.30.0/24</text>
+  <text x="768" y="190" text-anchor="middle" font-family="Segoe UI" font-size="11">dc01 (.10) | ca01 (.20)</text>
+  <text x="768" y="212" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#9d174d">Admin ports: PAW only</text>
+
+  <rect x="886" y="118" width="132" height="175" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+  <text x="952" y="142" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700">Mgmt (eth4)</text>
+  <text x="952" y="162" text-anchor="middle" font-family="Consolas" font-size="11">10.99.0.0/24</text>
+  <text x="952" y="190" text-anchor="middle" font-family="Segoe UI" font-size="11">adm-paw01 (.10)</text>
+  <text x="952" y="212" text-anchor="middle" font-family="Segoe UI" font-size="11">log01 (.20)</text>
+
+  <!-- Layer 2 -->
+  <rect x="24" y="340" width="1012" height="252" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1e293b">Layer 2 · Administrative Privilege Boundaries (Enterprise Access Model)</text>
+
+  <rect x="44" y="388" width="300" height="180" rx="8" fill="#fdf2f8" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="194" y="412" text-anchor="middle" font-family="Segoe UI" font-size="13" font-weight="700" fill="#991b1b">Tier-0 · Control Plane</text>
+  <text x="64" y="438" font-family="Segoe UI" font-size="11">• Assets: dc01, ca01, adm-paw01, OU=Tier0</text>
+  <text x="64" y="460" font-family="Segoe UI" font-size="11">• Identities: CORP\t0-admin, Domain Admins</text>
+  <text x="64" y="482" font-family="Segoe UI" font-size="11">• Controls: AD CS template ACL, no Enrollee SAN</text>
+  <text x="64" y="504" font-family="Segoe UI" font-size="11">• Isolation: GPO denies T0 logon on workstations</text>
+
+  <rect x="374" y="388" width="315" height="180" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="531" y="412" text-anchor="middle" font-family="Segoe UI" font-size="13" font-weight="700" fill="#1e40af">Tier-1 · Corporate Operations</text>
+  <text x="394" y="438" font-family="Segoe UI" font-size="11">• Assets: corp-wks01 (domain-joined)</text>
+  <text x="394" y="460" font-family="Segoe UI" font-size="11">• Identities: j.miller, l.ortiz, enroll-valid</text>
+  <text x="394" y="482" font-family="Segoe UI" font-size="11">• Allowed: Kerberos/LDAP/GPO + authorized enroll</text>
+  <text x="394" y="504" font-family="Segoe UI" font-size="11">• Blocked: WriteDacl on OU=Tier0; T0 RDP/WinRM</text>
+
+  <rect x="719" y="388" width="299" height="180" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="868" y="412" text-anchor="middle" font-family="Segoe UI" font-size="13" font-weight="700" fill="#92400e">Tier-2 · Perimeter Untrusted</text>
+  <text x="739" y="438" font-family="Segoe UI" font-size="11">• Assets: dmz-web01 (non-domain Linux)</text>
+  <text x="739" y="460" font-family="Segoe UI" font-size="11">• Exposure: Public HTTPS 443 ingress only</text>
+  <text x="739" y="482" font-family="Segoe UI" font-size="11">• Assumption: Foothold-to-Corp link modeled</text>
+  <text x="739" y="504" font-family="Segoe UI" font-size="11">  explicitly; severed by FW-DMZ-DENY-CORP</text>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "run_id": "run-B-network-hardened",
+  "run_label": "Network Hardened Only (Baseline AD/AD CS)",
+  "timestamp_utc": "2026-12-16T11:00:00Z",
+  "evidence_mode": "synthetic",
+  "provenance_notice": "Explicitly labeled synthetic lab fixture matching production v1 raw telemetry schema; replace raw/ exports with live VM logs and re-run `vantage ingest`.",
+  "network_policy": "hardened",
+  "network_version": "1.1.0-hardened",
+  "identity_policy": "baseline",
+  "identity_version": "1.0.0-baseline"
+}

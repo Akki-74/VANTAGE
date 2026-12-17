@@ -1,0 +1,118 @@
+{
+  "matrix_version": "1.0.0",
+  "description": "Authoritative allowed-flow and deny-boundary specification for VANTAGE v1, derived from Microsoft AD Firewall Requirements and Microsoft Enterprise Access Model.",
+  "references": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts",
+    "https://learn.microsoft.com/en-gb/security/privileged-access-workstations/privileged-access-access-model"
+  ],
+  "rules": [
+    {
+      "rule_id": "FW-EXT-ALLOW-DMZ-WEB",
+      "action": "allow",
+      "src_zone": "External",
+      "src_host": "ext-client (198.51.100.20)",
+      "dst_zone": "Zone 1 · DMZ",
+      "dst_host": "dmz-web01 (10.10.10.10)",
+      "ports": "443/tcp",
+      "business_purpose": "Public-facing HTTPS access to the enterprise perimeter web portal.",
+      "test_ids": ["T-07"],
+      "tier_policy": "External ingress terminates at Tier-2 DMZ host only."
+    },
+    {
+      "rule_id": "FW-CORP-ALLOW-DC-ADDS",
+      "action": "allow",
+      "src_zone": "Zone 2 · Corporate",
+      "src_host": "corp-wks01 (10.20.20.20)",
+      "dst_zone": "Zone 3 · Tier-0",
+      "dst_host": "dc01 (10.30.30.10)",
+      "ports": "53/tcp+udp, 88/tcp+udp, 135/tcp, 389/tcp+udp, 445/tcp, 464/tcp+udp, 636/tcp, 49152-65535/tcp",
+      "business_purpose": "Required Microsoft AD DS domain join, DNS, Kerberos authentication, LDAP/S directory lookup, and GPO SYSVOL retrieval.",
+      "test_ids": ["T-08", "T-09", "T-17"],
+      "tier_policy": "Domain service dependency only; excludes interactive administrative planes (RDP/WinRM)."
+    },
+    {
+      "rule_id": "FW-CORP-ALLOW-CA-ENROLL",
+      "action": "allow",
+      "src_zone": "Zone 2 · Corporate",
+      "src_host": "corp-wks01 (10.20.20.20)",
+      "dst_zone": "Zone 3 · Tier-0",
+      "dst_host": "ca01 (10.30.30.20)",
+      "ports": "135/tcp, 49152-65535/tcp",
+      "business_purpose": "Required DCOM/RPC certificate autoenrollment and renewal from corporate workstations to Enterprise CA.",
+      "test_ids": ["T-10", "T-13"],
+      "tier_policy": "Enrollment ports only; excludes RDP/WinRM/SMB management."
+    },
+    {
+      "rule_id": "FW-PAW-ALLOW-T0-ADMIN",
+      "action": "allow",
+      "src_zone": "Shared Infra",
+      "src_host": "adm-paw01 (10.99.0.10)",
+      "dst_zone": "Zone 3 · Tier-0",
+      "dst_host": "dc01, ca01 (10.30.30.10, 10.30.30.20)",
+      "ports": "3389/tcp, 5986/tcp, 135/tcp, 445/tcp",
+      "business_purpose": "Designated Tier-0 administration path from dedicated PAW for DC and AD CS lifecycle management.",
+      "test_ids": ["T-11"],
+      "tier_policy": "Only PAW IP + Tier-0 admin identity can reach Tier-0 management plane."
+    },
+    {
+      "rule_id": "FW-ALLOW-LOG-FORWARD",
+      "action": "allow",
+      "src_zone": "DMZ / Corporate / Tier-0",
+      "src_host": "dmz-web01, corp-wks01, dc01, ca01",
+      "dst_zone": "Shared Infra",
+      "dst_host": "log01 (10.99.0.20)",
+      "ports": "6514/tcp (syslog-tls), 5985/tcp (WEF)",
+      "business_purpose": "Central telemetry collection to preserve forensic records across boundary transitions.",
+      "test_ids": ["T-12"],
+      "tier_policy": "One-way telemetry forwarding from managed zones to central collector."
+    },
+    {
+      "rule_id": "FW-DMZ-DENY-CORP",
+      "action": "deny",
+      "src_zone": "Zone 1 · DMZ",
+      "src_host": "dmz-web01 (10.10.10.10)",
+      "dst_zone": "Zone 2 · Corporate",
+      "dst_host": "corp-wks01 (10.20.20.0/24)",
+      "ports": "any (tested: 445, 3389, 5985/tcp)",
+      "business_purpose": "Prevent DMZ foothold lateral movement into Corporate workstation subnet.",
+      "test_ids": ["T-01"],
+      "tier_policy": "Strict DMZ-to-Corporate isolation."
+    },
+    {
+      "rule_id": "FW-DMZ-DENY-T0",
+      "action": "deny",
+      "src_zone": "Zone 1 · DMZ",
+      "src_host": "dmz-web01 (10.10.10.10)",
+      "dst_zone": "Zone 3 · Tier-0",
+      "dst_host": "ca01, dc01 (10.30.30.0/24)",
+      "ports": "any (tested: 135, 389, 445/tcp)",
+      "business_purpose": "Prevent direct DMZ access to Domain Controller or Enterprise CA.",
+      "test_ids": ["T-02", "T-03"],
+      "tier_policy": "Zero direct DMZ-to-Tier-0 connectivity."
+    },
+    {
+      "rule_id": "FW-CORP-DENY-T0-ADMIN",
+      "action": "deny",
+      "src_zone": "Zone 2 · Corporate",
+      "src_host": "corp-wks01 (10.20.20.0/24)",
+      "dst_zone": "Zone 3 · Tier-0",
+      "dst_host": "dc01, ca01 (10.30.30.10, 10.30.30.20)",
+      "ports": "22, 3389, 5985, 5986/tcp",
+      "business_purpose": "Restrict Tier-0 administrative interfaces exclusively to adm-paw01.",
+      "test_ids": ["T-04", "T-05"],
+      "tier_policy": "Enforces Microsoft Enterprise Access Model management plane separation."
+    },
+    {
+      "rule_id": "FW-DMZ-DENY-EXT-EGRESS",
+      "action": "deny",
+      "src_zone": "Zone 1 · DMZ",
+      "src_host": "dmz-web01 (10.10.10.10)",
+      "dst_zone": "External",
+      "dst_host": "ext-client / 0.0.0.0/0",
+      "ports": "any outbound initiation",
+      "business_purpose": "Block unapproved outbound C2 / exfiltration egress initiated from DMZ.",
+      "test_ids": ["T-06"],
+      "tier_policy": "DMZ egress default-deny except explicit log forwarding."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vantage.local/schemas/vantage-diff.v1.schema.json",
+  "title": "VANTAGE Policy Regression & Comparison Diff v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_utc",
+    "baseline_run_id",
+    "candidate_run_id",
+    "regression_detected",
+    "metric_deltas",
+    "newly_allowed_deny_tests",
+    "broken_approved_workflows",
+    "newly_exposed_tier0_pairs",
+    "changed_edges",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "generated_utc": { "type": "string", "format": "date-time" },
+    "baseline_run_id": { "type": "string" },
+    "candidate_run_id": { "type": "string" },
+    "regression_detected": { "type": "boolean" },
+    "metric_deltas": {
+      "type": "object",
+      "required": [
+        "unexpected_cross_zone_delta",
+        "modeled_tier0_exposed_pairs_delta",
+        "service_preservation_pct_delta",
+        "evidence_coverage_pct_delta"
+      ],
+      "properties": {
+        "unexpected_cross_zone_delta": { "type": "integer" },
+        "modeled_tier0_exposed_pairs_delta": { "type": "integer" },
+        "service_preservation_pct_delta": { "type": "number" },
+        "evidence_coverage_pct_delta": { "type": "number" }
+      }
+    },
+    "newly_allowed_deny_tests": { "type": "array", "items": { "type": "string" } },
+    "broken_approved_workflows": { "type": "array", "items": { "type": "string" } },
+    "newly_exposed_tier0_pairs": { "type": "array", "items": { "type": "string" } },
+    "changed_edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["edge_id", "baseline_active", "candidate_active", "label"],
+        "properties": {
+          "edge_id": { "type": "string" },
+          "baseline_active": { "type": "boolean" },
+          "candidate_active": { "type": "boolean" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}

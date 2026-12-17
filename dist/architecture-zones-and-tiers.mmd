@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph L1["Layer 1: Network Zones (fw01 Boundary)"]
+    EXT["External 198.51.100.0/24 (ext-client)"]
+    DMZ["Zone 1 DMZ 10.10.10.0/24 (dmz-web01)"]
+    CORP["Zone 2 Corporate 10.20.20.0/24 (corp-wks01)"]
+    T0["Zone 3 Tier-0 10.30.30.0/24 (dc01, ca01)"]
+    MGMT["Shared Infra 10.99.0.0/24 (adm-paw01, log01)"]
+    EXT -->|443/tcp| DMZ
+    CORP -->|AD DS + CA RPC| T0
+    MGMT -->|PAW Admin| T0
+  end
+  subgraph L2["Layer 2: Enterprise Access Model Tiers"]
+    Tier2["Tier-2 DMZ Untrusted"]
+    Tier1["Tier-1 Corporate Users & Workstations"]
+    Tier0["Tier-0 Domain Controller, AD CS, PAW"]
+  end

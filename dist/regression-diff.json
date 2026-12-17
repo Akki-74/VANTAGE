@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "generated_utc": "2026-12-16T22:00:03.612712Z",
+  "baseline_run_id": "run-D-combined-hardened",
+  "candidate_run_id": "run-E-drift-regression",
+  "regression_detected": true,
+  "metric_deltas": {
+    "unexpected_cross_zone_delta": 1,
+    "modeled_tier0_exposed_pairs_delta": 0,
+    "service_preservation_pct_delta": 0.0,
+    "evidence_coverage_pct_delta": 0.0
+  },
+  "newly_allowed_deny_tests": [
+    "T-01"
+  ],
+  "broken_approved_workflows": [],
+  "newly_exposed_tier0_pairs": [],
+  "changed_edges": [
+    {
+      "edge_id": "E02",
+      "baseline_active": false,
+      "candidate_active": true,
+      "label": "SMB/RDP/WinRM 445,3389,5985/tcp"
+    }
+  ],
+  "summary": "REGRESSION DETECTED (run-E-drift-regression vs run-D-combined-hardened): newly allowed deny tests: T-01"
+}

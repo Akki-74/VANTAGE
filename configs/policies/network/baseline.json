@@ -1,0 +1,17 @@
+{
+  "policy_id": "net-baseline",
+  "version": "1.0.0-baseline",
+  "description": "Baseline unsegmented enterprise firewall configuration with permissive inter-zone legacy exceptions.",
+  "default_forward_policy": "drop",
+  "rules": [
+    { "rule_id": "FW-EXT-ALLOW-DMZ-WEB", "src_zone": "External", "dst_zone": "Zone 1 · DMZ", "ports": ["443/tcp"], "action": "allow" },
+    { "rule_id": "FW-DMZ-ALLOW-CORP-OPS", "src_zone": "Zone 1 · DMZ", "dst_zone": "Zone 2 · Corporate", "ports": ["445/tcp", "3389/tcp", "5985/tcp"], "action": "allow", "finding": "F-01" },
+    { "rule_id": "FW-DMZ-ALLOW-T0-LEGACY", "src_zone": "Zone 1 · DMZ", "dst_zone": "Zone 3 · Tier-0", "ports": ["135/tcp", "389/tcp", "445/tcp"], "action": "allow", "finding": "F-01" },
+    { "rule_id": "FW-DMZ-ALLOW-EXT-EGRESS", "src_zone": "Zone 1 · DMZ", "dst_zone": "External", "ports": ["any/tcp"], "action": "allow", "finding": "F-01" },
+    { "rule_id": "FW-CORP-ALLOW-DC-ADDS", "src_zone": "Zone 2 · Corporate", "dst_zone": "Zone 3 · Tier-0 (dc01)", "ports": ["53/tcp+udp", "88/tcp+udp", "135/tcp", "389/tcp+udp", "445/tcp", "464/tcp+udp", "636/tcp", "49152-65535/tcp"], "action": "allow" },
+    { "rule_id": "FW-CORP-ALLOW-CA-ENROLL", "src_zone": "Zone 2 · Corporate", "dst_zone": "Zone 3 · Tier-0 (ca01)", "ports": ["135/tcp", "49152-65535/tcp"], "action": "allow" },
+    { "rule_id": "FW-CORP-ALLOW-T0-ADMIN-ANY", "src_zone": "Zone 2 · Corporate", "dst_zone": "Zone 3 · Tier-0", "ports": ["3389/tcp", "5985/tcp"], "action": "allow", "finding": "F-02" },
+    { "rule_id": "FW-PAW-ALLOW-T0-ADMIN", "src_zone": "Shared Infra (adm-paw01)", "dst_zone": "Zone 3 · Tier-0", "ports": ["3389/tcp", "5986/tcp", "135/tcp", "445/tcp"], "action": "allow" },
+    { "rule_id": "FW-ALLOW-LOG-FORWARD", "src_zone": "All Zones", "dst_zone": "Shared Infra (log01)", "ports": ["6514/tcp", "5985/tcp"], "action": "allow" }
+  ]
+}

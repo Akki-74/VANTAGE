@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+
+# Lab artifacts / sensitive local exports (never commit raw VM secrets or live captures)
+*.vhdx
+*.vmdk
+*.ova
+*.iso
+*.pfx
+*.key
+*.pem
+lab/local-secrets/
+runs/live-*/
+dist/.tmp/
+
+# OS
+.DS_Store
+Thumbs.db

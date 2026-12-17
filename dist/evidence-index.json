@@ -1,0 +1,328 @@
+{
+  "runs": [
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-FW-LOG",
+      "source_type": "firewall_log",
+      "file_path": "evidence/fw-flows.log",
+      "record_locator": "12 matched fw01 rule log lines",
+      "summary": "nftables forwarding & boundary logs on fw01 showing interface ingress/egress and rule IDs.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-PROBE-NET",
+      "source_type": "probe_output",
+      "file_path": "evidence/probes.json",
+      "record_locator": "8 timed connectivity probes",
+      "summary": "Benign TCP/HTTPS connectivity test outcomes across external, DMZ, Corporate, and Tier-0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-PCAP-TRACE",
+      "source_type": "pcap_trace",
+      "file_path": "evidence/pcap-summary.json",
+      "record_locator": "4 interface packet traces",
+      "summary": "Multi-interface packet capture summary tracing packet hops across eth0-ext, eth1-dmz, eth2-corp, eth3-tier0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-ADCS-CFG",
+      "source_type": "adcs_config",
+      "file_path": "evidence/adcs-template.txt",
+      "record_locator": "Template Vantage-UserAuth flags & DACL",
+      "summary": "AD CS template export: EnrolleeSuppliesSubject=True, Principals=['CORP\\\\Domain Users'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-AD-ACL",
+      "source_type": "ad_acl_export",
+      "file_path": "evidence/ad-acls.json",
+      "record_locator": "OU=Tier0,DC=corp,DC=vantage,DC=local DACL",
+      "summary": "Directory ACL snapshot: 1 overbroad ACE(s) present.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-GPO-CFG",
+      "source_type": "gpo_export",
+      "file_path": "evidence/gpo-settings.json",
+      "record_locator": "GPO-Tier0-Logon-Isolation",
+      "summary": "GPO export: linked=False, deny_interactive=[].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-DC-SEC",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "3 DC Security events",
+      "summary": "DC Security audit events (4768, 4769, 4624) verifying Kerberos ticket workflow and sign-in telemetry.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-CA-EVENTS",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "2 AD CS events (4886/4887/4898)",
+      "summary": "CA certificate request & issuance records for authorized (enroll-valid) vs out-of-scope (j.miller) requests.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-A-baseline",
+      "evidence_ref": "EV-ASSUMP-DMZ-CORP",
+      "source_type": "modeling_assumption",
+      "file_path": "docs/architecture.md",
+      "record_locator": "Section: Explicit Modeling Assumptions",
+      "summary": "Assumed foothold-to-Corporate identity pivot whenever DMZ has lateral reachability to corp-wks01.",
+      "provenance": "explicit_assumption"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-FW-LOG",
+      "source_type": "firewall_log",
+      "file_path": "evidence/fw-flows.log",
+      "record_locator": "12 matched fw01 rule log lines",
+      "summary": "nftables forwarding & boundary logs on fw01 showing interface ingress/egress and rule IDs.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-PROBE-NET",
+      "source_type": "probe_output",
+      "file_path": "evidence/probes.json",
+      "record_locator": "8 timed connectivity probes",
+      "summary": "Benign TCP/HTTPS connectivity test outcomes across external, DMZ, Corporate, and Tier-0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-PCAP-TRACE",
+      "source_type": "pcap_trace",
+      "file_path": "evidence/pcap-summary.json",
+      "record_locator": "4 interface packet traces",
+      "summary": "Multi-interface packet capture summary tracing packet hops across eth0-ext, eth1-dmz, eth2-corp, eth3-tier0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-ADCS-CFG",
+      "source_type": "adcs_config",
+      "file_path": "evidence/adcs-template.txt",
+      "record_locator": "Template Vantage-UserAuth flags & DACL",
+      "summary": "AD CS template export: EnrolleeSuppliesSubject=True, Principals=['CORP\\\\Domain Users'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-AD-ACL",
+      "source_type": "ad_acl_export",
+      "file_path": "evidence/ad-acls.json",
+      "record_locator": "OU=Tier0,DC=corp,DC=vantage,DC=local DACL",
+      "summary": "Directory ACL snapshot: 1 overbroad ACE(s) present.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-GPO-CFG",
+      "source_type": "gpo_export",
+      "file_path": "evidence/gpo-settings.json",
+      "record_locator": "GPO-Tier0-Logon-Isolation",
+      "summary": "GPO export: linked=False, deny_interactive=[].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-DC-SEC",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "3 DC Security events",
+      "summary": "DC Security audit events (4768, 4769, 4624) verifying Kerberos ticket workflow and sign-in telemetry.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-CA-EVENTS",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "2 AD CS events (4886/4887/4898)",
+      "summary": "CA certificate request & issuance records for authorized (enroll-valid) vs out-of-scope (j.miller) requests.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-B-network-hardened",
+      "evidence_ref": "EV-ASSUMP-DMZ-CORP",
+      "source_type": "modeling_assumption",
+      "file_path": "docs/architecture.md",
+      "record_locator": "Section: Explicit Modeling Assumptions",
+      "summary": "Assumed foothold-to-Corporate identity pivot whenever DMZ has lateral reachability to corp-wks01.",
+      "provenance": "explicit_assumption"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-FW-LOG",
+      "source_type": "firewall_log",
+      "file_path": "evidence/fw-flows.log",
+      "record_locator": "12 matched fw01 rule log lines",
+      "summary": "nftables forwarding & boundary logs on fw01 showing interface ingress/egress and rule IDs.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-PROBE-NET",
+      "source_type": "probe_output",
+      "file_path": "evidence/probes.json",
+      "record_locator": "8 timed connectivity probes",
+      "summary": "Benign TCP/HTTPS connectivity test outcomes across external, DMZ, Corporate, and Tier-0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-PCAP-TRACE",
+      "source_type": "pcap_trace",
+      "file_path": "evidence/pcap-summary.json",
+      "record_locator": "4 interface packet traces",
+      "summary": "Multi-interface packet capture summary tracing packet hops across eth0-ext, eth1-dmz, eth2-corp, eth3-tier0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-ADCS-CFG",
+      "source_type": "adcs_config",
+      "file_path": "evidence/adcs-template.txt",
+      "record_locator": "Template Vantage-UserAuth flags & DACL",
+      "summary": "AD CS template export: EnrolleeSuppliesSubject=False, Principals=['CORP\\\\Enroll-AuthorizedUsers'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-AD-ACL",
+      "source_type": "ad_acl_export",
+      "file_path": "evidence/ad-acls.json",
+      "record_locator": "OU=Tier0,DC=corp,DC=vantage,DC=local DACL",
+      "summary": "Directory ACL snapshot: 0 overbroad ACE(s) present.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-GPO-CFG",
+      "source_type": "gpo_export",
+      "file_path": "evidence/gpo-settings.json",
+      "record_locator": "GPO-Tier0-Logon-Isolation",
+      "summary": "GPO export: linked=True, deny_interactive=['CORP\\\\Domain Admins', 'CORP\\\\Enterprise Admins', 'CORP\\\\t0-admin'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-DC-SEC",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "3 DC Security events",
+      "summary": "DC Security audit events (4768, 4769, 4624) verifying Kerberos ticket workflow and sign-in telemetry.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-CA-EVENTS",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "2 AD CS events (4886/4887/4898)",
+      "summary": "CA certificate request & issuance records for authorized (enroll-valid) vs out-of-scope (j.miller) requests.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-C-identity-hardened",
+      "evidence_ref": "EV-ASSUMP-DMZ-CORP",
+      "source_type": "modeling_assumption",
+      "file_path": "docs/architecture.md",
+      "record_locator": "Section: Explicit Modeling Assumptions",
+      "summary": "Assumed foothold-to-Corporate identity pivot whenever DMZ has lateral reachability to corp-wks01.",
+      "provenance": "explicit_assumption"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-FW-LOG",
+      "source_type": "firewall_log",
+      "file_path": "evidence/fw-flows.log",
+      "record_locator": "12 matched fw01 rule log lines",
+      "summary": "nftables forwarding & boundary logs on fw01 showing interface ingress/egress and rule IDs.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-PROBE-NET",
+      "source_type": "probe_output",
+      "file_path": "evidence/probes.json",
+      "record_locator": "8 timed connectivity probes",
+      "summary": "Benign TCP/HTTPS connectivity test outcomes across external, DMZ, Corporate, and Tier-0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-PCAP-TRACE",
+      "source_type": "pcap_trace",
+      "file_path": "evidence/pcap-summary.json",
+      "record_locator": "4 interface packet traces",
+      "summary": "Multi-interface packet capture summary tracing packet hops across eth0-ext, eth1-dmz, eth2-corp, eth3-tier0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-ADCS-CFG",
+      "source_type": "adcs_config",
+      "file_path": "evidence/adcs-template.txt",
+      "record_locator": "Template Vantage-UserAuth flags & DACL",
+      "summary": "AD CS template export: EnrolleeSuppliesSubject=False, Principals=['CORP\\\\Enroll-AuthorizedUsers'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-AD-ACL",
+      "source_type": "ad_acl_export",
+      "file_path": "evidence/ad-acls.json",
+      "record_locator": "OU=Tier0,DC=corp,DC=vantage,DC=local DACL",
+      "summary": "Directory ACL snapshot: 0 overbroad ACE(s) present.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-GPO-CFG",
+      "source_type": "gpo_export",
+      "file_path": "evidence/gpo-settings.json",
+      "record_locator": "GPO-Tier0-Logon-Isolation",
+      "summary": "GPO export: linked=True, deny_interactive=['CORP\\\\Domain Admins', 'CORP\\\\Enterprise Admins', 'CORP\\\\t0-admin'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-DC-SEC",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "3 DC Security events",
+      "summary": "DC Security audit events (4768, 4769, 4624) verifying Kerberos ticket workflow and sign-in telemetry.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-CA-EVENTS",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "2 AD CS events (4886/4887/4898)",
+      "summary": "CA certificate request & issuance records for authorized (enroll-valid) vs out-of-scope (j.miller) requests.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "run_id": "run-D-combined-hardened",
+      "evidence_ref": "EV-ASSUMP-DMZ-CORP",
+      "source_type": "modeling_assumption",
+      "file_path": "docs/architecture.md",
+      "record_locator": "Section: Explicit Modeling Assumptions",
+      "summary": "Assumed foothold-to-Corporate identity pivot whenever DMZ has lateral reachability to corp-wks01.",
+      "provenance": "explicit_assumption"
+    }
+  ]
+}

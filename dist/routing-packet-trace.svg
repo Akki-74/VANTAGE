@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="470" viewBox="0 0 1060 470">
+  <rect width="1060" height="470" fill="#ffffff"/>
+  <text x="24" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="800" fill="#0f172a">VANTAGE — Controlled Packet Path &amp; Firewall Rule Attribution</text>
+  <text x="24" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Shows source/destination IP at each interface observation point on fw01, matched rule ID, and hard boundary termination in Run D.</text>
+
+  <!-- Flow 1 -->
+  <rect x="24" y="74" width="1012" height="82" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+  <text x="40" y="96" font-family="Segoe UI" font-size="12" font-weight="700" fill="#166534">FLOW 1 · External Web Ingress (T-07) — ALLOWED IN ALL RUNS</text>
+  <text x="40" y="118" font-family="Consolas" font-size="11" fill="#0f172a">ext-client (198.51.100.20)  ──[eth0-ext 198.51.100.1]──▶  fw01 [FW-EXT-ALLOW-DMZ-WEB]  ──[eth1-dmz 10.10.10.1]──▶  dmz-web01 (10.10.10.10:443)</text>
+  <text x="40" y="138" font-family="Segoe UI" font-size="10.5" fill="#15803d">Packet reaches DMZ HTTPS listener; HTTP 200 /healthz confirmed from external test segment.</text>
+
+  <!-- Flow 2 -->
+  <rect x="24" y="170" width="1012" height="82" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="40" y="192" font-family="Segoe UI" font-size="12" font-weight="700" fill="#1e40af">FLOW 2 · Corporate Domain &amp; Authorized CA Enrollment (T-08, T-09, T-10) — ALLOWED IN ALL RUNS</text>
+  <text x="40" y="214" font-family="Consolas" font-size="11" fill="#0f172a">corp-wks01 (10.20.20.20)  ──[eth2-corp 10.20.20.1]──▶  fw01 [FW-CORP-ALLOW-DC-ADDS / CA-ENROLL]  ──[eth3-tier0 10.30.30.1]──▶  dc01 (.10) / ca01 (.20)</text>
+  <text x="40" y="234" font-family="Segoe UI" font-size="10.5" fill="#1d4ed8">Required ports 53,88,135,389,445,464,636 + dynamic RPC permitted; Kerberos 4768/4769 and CA 4887 logged.</text>
+
+  <!-- Flow 3 -->
+  <rect x="24" y="266" width="1012" height="82" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="40" y="288" font-family="Segoe UI" font-size="12" font-weight="700" fill="#991b1b">FLOW 3 · DMZ Lateral / Tier-0 Pivot Attempt (T-01, T-02, T-03) — ALLOWED IN A/C, DENIED AT fw01 IN B/D</text>
+  <text x="40" y="310" font-family="Consolas" font-size="11" fill="#0f172a">dmz-web01 (10.10.10.10)  ──[eth1-dmz 10.10.10.1]──▶  fw01 ✕ DROPPED [FW-DMZ-DENY-CORP / FW-DMZ-DENY-T0]  ✕──X  eth2-corp / eth3-tier0</text>
+  <text x="40" y="330" font-family="Segoe UI" font-size="10.5" fill="#b91c1c">Run A/C: packet crossed eth2-corp/eth3-tier0. Run B/D: packet captured on eth1-dmz ingress ONLY; 0 packets forwarded onto Corporate or Tier-0.</text>
+
+  <!-- Flow 4 -->
+  <rect x="24" y="362" width="1012" height="82" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+  <text x="40" y="384" font-family="Segoe UI" font-size="12" font-weight="700" fill="#9a3412">FLOW 4 · Corporate-to-Tier-0 Admin Plane vs. PAW Path (T-04, T-05 vs. T-11) — HARDENED IN B/D</text>
+  <text x="40" y="406" font-family="Consolas" font-size="11" fill="#0f172a">corp-wks01 (10.20.20.20:3389/5985) ──▶ fw01 ✕ [FW-CORP-DENY-T0-ADMIN]   |   adm-paw01 (10.99.0.10) ──▶ fw01 [FW-PAW-ALLOW-T0-ADMIN] ──▶ dc01/ca01</text>
+  <text x="40" y="426" font-family="Segoe UI" font-size="10.5" fill="#c2410c">Enforces Microsoft Enterprise Access Model: Tier-1 workstations lose admin ports while designated PAW retains recoverable Tier-0 management.</text>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "target_dn": "OU=Tier0,DC=corp,DC=vantage,DC=local",
+  "overbroad_aces": [
+    {
+      "principal": "CORP\\Corp-Support",
+      "rights": [
+        "WriteDacl",
+        "GenericWrite"
+      ],
+      "inherited": false,
+      "scope": "Descendant Group and GPO link objects"
+    }
+  ]
+}

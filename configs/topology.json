@@ -1,0 +1,184 @@
+{
+  "topology_version": "1.0.0",
+  "lab_name": "VANTAGE",
+  "forest": "corp.vantage.local",
+  "domain": "corp.vantage.local",
+  "netbios_domain": "CORP",
+  "zones": [
+    {
+      "id": "external",
+      "name": "External",
+      "subnet": "198.51.100.0/24",
+      "tier": "External",
+      "firewall_interface": "eth0-ext",
+      "firewall_gateway": "198.51.100.1",
+      "description": "Untrusted external test segment representing internet-originating requests."
+    },
+    {
+      "id": "dmz",
+      "name": "Zone 1 · DMZ",
+      "subnet": "10.10.10.0/24",
+      "tier": "Tier-2",
+      "firewall_interface": "eth1-dmz",
+      "firewall_gateway": "10.10.10.1",
+      "description": "Single-homed perimeter DMZ hosting the public web service."
+    },
+    {
+      "id": "corporate",
+      "name": "Zone 2 · Corporate",
+      "subnet": "10.20.20.0/24",
+      "tier": "Tier-1",
+      "firewall_interface": "eth2-corp",
+      "firewall_gateway": "10.20.20.1",
+      "description": "Domain-joined corporate workstations and standard enterprise user identities."
+    },
+    {
+      "id": "tier0",
+      "name": "Zone 3 · Tier-0",
+      "subnet": "10.30.30.0/24",
+      "tier": "Tier-0",
+      "firewall_interface": "eth3-tier0",
+      "firewall_gateway": "10.30.30.1",
+      "description": "Active Directory Domain Controller and Enterprise AD CS Certification Authority."
+    },
+    {
+      "id": "mgmt",
+      "name": "Shared Infra",
+      "subnet": "10.99.0.0/24",
+      "tier": "Control-Infra",
+      "firewall_interface": "eth4-mgmt",
+      "firewall_gateway": "10.99.0.1",
+      "description": "Firewall control plane, designated Tier-0 PAW, and central telemetry collector."
+    }
+  ],
+  "hosts": [
+    {
+      "id": "ext-client",
+      "hostname": "ext-client",
+      "ip": "198.51.100.20",
+      "os": "Ubuntu 24.04 LTS",
+      "zone": "External",
+      "tier": "External",
+      "role": "External test client for HTTP/HTTPS and boundary deny validation"
+    },
+    {
+      "id": "fw01",
+      "hostname": "fw01.vantage.local",
+      "ip": "10.99.0.1",
+      "interfaces": {
+        "eth0-ext": "198.51.100.1/24",
+        "eth1-dmz": "10.10.10.1/24",
+        "eth2-corp": "10.20.20.1/24",
+        "eth3-tier0": "10.30.30.1/24",
+        "eth4-mgmt": "10.99.0.1/24"
+      },
+      "os": "Debian 12 / nftables router-firewall",
+      "zone": "Shared Infra",
+      "tier": "Control-Infra",
+      "role": "Central Layer-3 policy enforcement boundary across all five segments"
+    },
+    {
+      "id": "dmz-web01",
+      "hostname": "dmz-web01",
+      "ip": "10.10.10.10",
+      "os": "Ubuntu 24.04 LTS (single-homed)",
+      "zone": "Zone 1 · DMZ",
+      "tier": "Tier-2",
+      "role": "Perimeter web application host and assumed DMZ foothold"
+    },
+    {
+      "id": "corp-wks01",
+      "hostname": "corp-wks01.corp.vantage.local",
+      "ip": "10.20.20.20",
+      "os": "Windows 11 Enterprise (domain-joined)",
+      "zone": "Zone 2 · Corporate",
+      "tier": "Tier-1",
+      "role": "Corporate workstation for user sign-in, GPO, and certificate enrollment tests"
+    },
+    {
+      "id": "dc01",
+      "hostname": "dc01.corp.vantage.local",
+      "ip": "10.30.30.10",
+      "os": "Windows Server 2022 Standard (AD DS + DNS)",
+      "zone": "Zone 3 · Tier-0",
+      "tier": "Tier-0",
+      "role": "Forest Root Domain Controller and Kerberos KDC"
+    },
+    {
+      "id": "ca01",
+      "hostname": "ca01.corp.vantage.local",
+      "ip": "10.30.30.20",
+      "os": "Windows Server 2022 Standard (AD CS)",
+      "zone": "Zone 3 · Tier-0",
+      "tier": "Tier-0",
+      "role": "Enterprise Root Certification Authority (separate from DC01)"
+    },
+    {
+      "id": "adm-paw01",
+      "hostname": "adm-paw01.corp.vantage.local",
+      "ip": "10.99.0.10",
+      "os": "Windows 11 Enterprise (PAW)",
+      "zone": "Shared Infra",
+      "tier": "Tier-0",
+      "role": "Designated Privileged Access Workstation for Tier-0 administration"
+    },
+    {
+      "id": "log01",
+      "hostname": "log01.vantage.local",
+      "ip": "10.99.0.20",
+      "os": "Ubuntu 24.04 LTS",
+      "zone": "Shared Infra",
+      "tier": "Control-Infra",
+      "role": "Centralized syslog / Windows Event Forwarding (WEF) collector"
+    }
+  ],
+  "identities": [
+    {
+      "id": "id:corp\\j.miller",
+      "sam_account_name": "j.miller",
+      "groups": ["CORP\\Domain Users", "CORP\\Corp-StandardUsers"],
+      "tier": "Tier-1",
+      "starting_condition": true,
+      "role": "Standard corporate user (out-of-scope for hardened AD CS template enrollment)"
+    },
+    {
+      "id": "id:corp\\l.ortiz",
+      "sam_account_name": "l.ortiz",
+      "groups": ["CORP\\Domain Users", "CORP\\Corp-Support"],
+      "tier": "Tier-1",
+      "starting_condition": true,
+      "role": "Corporate IT support user (tests secondary directory ACL case)"
+    },
+    {
+      "id": "id:corp\\enroll-valid",
+      "sam_account_name": "enroll-valid",
+      "groups": ["CORP\\Domain Users", "CORP\\Enroll-AuthorizedUsers"],
+      "tier": "Tier-1",
+      "starting_condition": false,
+      "role": "Authorized corporate user validating legitimate AD CS certificate enrollment"
+    },
+    {
+      "id": "id:corp\\t0-admin",
+      "sam_account_name": "t0-admin",
+      "groups": ["CORP\\Domain Admins", "CORP\\Enterprise Admins", "CORP\\Protected Users"],
+      "tier": "Tier-0",
+      "starting_condition": false,
+      "role": "Dedicated Tier-0 administrative account restricted to adm-paw01"
+    }
+  ],
+  "graph_layout": [
+    { "id": "ext-client", "label": "ext-client\n198.51.100.20", "kind": "external", "zone": "External", "tier": "External", "ip": "198.51.100.20", "x": 90, "y": 145 },
+    { "id": "dmz-web01", "label": "dmz-web01\n(Assumed Foothold)", "kind": "host", "zone": "Zone 1 · DMZ", "tier": "Tier-2", "ip": "10.10.10.10", "x": 285, "y": 145 },
+    { "id": "corp-wks01", "label": "corp-wks01\n10.20.20.20", "kind": "host", "zone": "Zone 2 · Corporate", "tier": "Tier-1", "ip": "10.20.20.20", "x": 500, "y": 120 },
+    { "id": "id:corp\\j.miller", "label": "CORP\\j.miller\n(Low-Priv User)", "kind": "identity", "zone": "Zone 2 · Corporate", "tier": "Tier-1", "ip": null, "x": 500, "y": 265 },
+    { "id": "id:corp\\l.ortiz", "label": "CORP\\l.ortiz\n(Corp-Support)", "kind": "identity", "zone": "Zone 2 · Corporate", "tier": "Tier-1", "ip": null, "x": 500, "y": 405 },
+    { "id": "ca01", "label": "ca01\n10.30.30.20 (AD CS)", "kind": "host", "zone": "Zone 3 · Tier-0", "tier": "Tier-0", "ip": "10.30.30.20", "x": 745, "y": 115 },
+    { "id": "adcs:Vantage-UserAuth", "label": "Template:\nVantage-UserAuth", "kind": "adcs_template", "zone": "Zone 3 · Tier-0", "tier": "Tier-0", "ip": null, "x": 745, "y": 255 },
+    { "id": "ad:OU-Tier0-Ops", "label": "AD Object:\nOU=Tier0 / Tier0-Ops", "kind": "ad_object", "zone": "Zone 3 · Tier-0", "tier": "Tier-0", "ip": null, "x": 745, "y": 395 },
+    { "id": "adm-paw01", "label": "adm-paw01\n(Tier-0 PAW)", "kind": "host", "zone": "Shared Infra", "tier": "Tier-0", "ip": "10.99.0.10", "x": 745, "y": 505 },
+    { "id": "dc01", "label": "dc01\n10.30.30.10 (DC)", "kind": "host", "zone": "Zone 3 · Tier-0", "tier": "Tier-0", "ip": "10.30.30.10", "x": 985, "y": 120 },
+    { "id": "id:corp\\Domain Admins", "label": "CORP\\Domain Admins\n(Tier-0 Control)", "kind": "tier0_target", "zone": "Zone 3 · Tier-0", "tier": "Tier-0", "ip": null, "x": 985, "y": 270 },
+    { "id": "t0:dc01-admin", "label": "dc01 Admin Plane\n(Tier-0 Target)", "kind": "tier0_target", "zone": "Zone 3 · Tier-0", "tier": "Tier-0", "ip": "10.30.30.10", "x": 985, "y": 405 },
+    { "id": "t0:ca01-admin", "label": "ca01 Admin Plane\n(Tier-0 Target)", "kind": "tier0_target", "zone": "Zone 3 · Tier-0", "tier": "Tier-0", "ip": "10.30.30.20", "x": 985, "y": 510 }
+  ]
+}

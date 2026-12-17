@@ -1,0 +1,53 @@
+{
+  "events": [
+    {
+      "event_id": 4768,
+      "host": "dc01.corp.vantage.local",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "account": "CORP\\j.miller",
+      "ticket_options": "0x40810010",
+      "encryption_type": "0x12 (AES256-CTS)",
+      "result": "0x0",
+      "summary": "Kerberos TGT (AS-REQ) issued to corp-wks01"
+    },
+    {
+      "event_id": 4769,
+      "host": "dc01.corp.vantage.local",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "account": "CORP\\j.miller",
+      "service_name": "cifs/dc01.corp.vantage.local",
+      "encryption_type": "0x12 (AES256-CTS)",
+      "result": "0x0",
+      "summary": "Kerberos service ticket (TGS-REQ) for SYSVOL GPO read"
+    },
+    {
+      "event_id": 4624,
+      "host": "dc01.corp.vantage.local",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "account": "CORP\\j.miller",
+      "logon_type": 3,
+      "source_ip": "10.20.20.20",
+      "summary": "Network logon authenticated cleanly"
+    }
+  ],
+  "ca_events": [
+    {
+      "event_id": 4887,
+      "host": "ca01.corp.vantage.local",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "requester": "CORP\\enroll-valid",
+      "template": "Vantage-UserAuth",
+      "subject": "CN=enroll-valid,OU=Corporate,DC=corp,DC=vantage,DC=local",
+      "status": "issued"
+    },
+    {
+      "event_id": 4886,
+      "host": "ca01.corp.vantage.local",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "requester": "CORP\\j.miller",
+      "template": "Vantage-UserAuth",
+      "subject": "CN=t0-admin (test verification)",
+      "status": "denied"
+    }
+  ]
+}

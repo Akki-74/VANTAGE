@@ -1,0 +1,35 @@
+{
+  "policy_id": "id-baseline",
+  "version": "1.0.0-baseline",
+  "description": "Baseline identity configuration containing ESC1-like AD CS template permissions, overbroad Tier-0 OU WriteDacl, and unrestricted Tier-0 admin workstation logon.",
+  "adcs_templates": {
+    "Vantage-UserAuth": {
+      "enrollee_supplies_subject": true,
+      "subject_from_directory": false,
+      "client_authentication_eku": true,
+      "ekus": ["1.3.6.1.5.5.7.3.2"],
+      "manager_approval_required": false,
+      "enrollment_principals": ["CORP\\Domain Users"],
+      "authorized_identities": ["id:corp\\j.miller", "id:corp\\l.ortiz", "id:corp\\enroll-valid"]
+    }
+  },
+  "directory_acls": {
+    "OU=Tier0,DC=corp,DC=vantage,DC=local": {
+      "overbroad_aces": [
+        {
+          "principal": "CORP\\Corp-Support",
+          "member_identities": ["id:corp\\l.ortiz"],
+          "rights": ["WriteDacl", "GenericWrite"],
+          "applies_to": "Descendant Group and GPO link objects"
+        }
+      ]
+    }
+  },
+  "gpo_tier0_isolation": {
+    "gpo_name": "GPO-Tier0-Logon-Isolation",
+    "linked": false,
+    "deny_interactive_logon_on_wks": [],
+    "deny_rdp_logon_on_wks": [],
+    "protected_users_enforced": false
+  }
+}

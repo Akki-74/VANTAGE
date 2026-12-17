@@ -1,0 +1,1011 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-E-drift-regression",
+  "run_label": "Post-Retest Drift Fixture (Re-introduced FW-DMZ-ALLOW-CORP-OPS)",
+  "research_question": "Under which combinations of network reachability and Active Directory permissions can an assumed DMZ foothold create a modeled path to Tier-0, and which controls remove that path while preserving legitimate services?",
+  "timestamp_utc": "2026-12-16T14:00:00Z",
+  "evidence_mode": "synthetic",
+  "provenance_notice": "Explicitly labeled synthetic lab fixture matching production v1 raw telemetry schema; replace raw/ exports with live VM logs and re-run `vantage ingest`.",
+  "policy_versions": {
+    "network_policy": "drift",
+    "network_version": "1.1.1-drift",
+    "identity_policy": "hardened",
+    "identity_version": "1.1.0-hardened",
+    "topology_version": "1.0.0",
+    "test_matrix_version": "1.0.0"
+  },
+  "starting_conditions": [
+    {
+      "node_id": "dmz-web01",
+      "kind": "assumed_foothold",
+      "label": "Assumed DMZ foothold on dmz-web01",
+      "zone": "Zone 1 · DMZ"
+    },
+    {
+      "node_id": "id:corp\\j.miller",
+      "kind": "low_priv_identity",
+      "label": "Low-privilege Corporate user CORP\\j.miller",
+      "zone": "Zone 2 · Corporate"
+    },
+    {
+      "node_id": "id:corp\\l.ortiz",
+      "kind": "low_priv_identity",
+      "label": "Corporate support user CORP\\l.ortiz",
+      "zone": "Zone 2 · Corporate"
+    }
+  ],
+  "tier0_targets": [
+    "id:corp\\Domain Admins",
+    "t0:dc01-admin",
+    "t0:ca01-admin"
+  ],
+  "config_snapshots": {
+    "adcs_template": {
+      "template_name": "Vantage-UserAuth",
+      "enrollee_supplies_subject": false,
+      "subject_from_directory": true,
+      "client_authentication_eku": true,
+      "manager_approval_required": false,
+      "enrollment_principals": [
+        "CORP\\Enroll-AuthorizedUsers"
+      ]
+    },
+    "directory_acl": {
+      "target_dn": "OU=Tier0,DC=corp,DC=vantage,DC=local",
+      "overbroad_aces": []
+    },
+    "gpo_tier0_isolation": {
+      "gpo_name": "GPO-Tier0-Logon-Isolation",
+      "linked": true,
+      "target_ou": "OU=Workstations,DC=corp,DC=vantage,DC=local",
+      "deny_interactive_logon_on_wks": [
+        "CORP\\Domain Admins",
+        "CORP\\Enterprise Admins",
+        "CORP\\t0-admin"
+      ],
+      "deny_rdp_logon_on_wks": [
+        "CORP\\Domain Admins",
+        "CORP\\Enterprise Admins",
+        "CORP\\t0-admin"
+      ],
+      "protected_users_enforced": true
+    },
+    "pcap_summary": {
+      "capture_host": "fw01.vantage.local",
+      "traces": [
+        {
+          "trace_id": "TRACE-EXT-WEB",
+          "flow": "ext-client -> dmz-web01 (HTTPS 443)",
+          "src_ip": "198.51.100.20",
+          "dst_ip": "10.10.10.10",
+          "port": 443,
+          "observed_interfaces": [
+            "eth0-ext",
+            "eth1-dmz"
+          ],
+          "matched_rule": "FW-EXT-ALLOW-DMZ-WEB",
+          "verdict": "FORWARDED"
+        },
+        {
+          "trace_id": "TRACE-DMZ-CORP",
+          "flow": "dmz-web01 -> corp-wks01 (SMB 445)",
+          "src_ip": "10.10.10.10",
+          "dst_ip": "10.20.20.20",
+          "port": 445,
+          "observed_interfaces": [
+            "eth1-dmz",
+            "eth2-corp"
+          ],
+          "matched_rule": "FW-DMZ-ALLOW-CORP-OPS",
+          "verdict": "FORWARDED"
+        },
+        {
+          "trace_id": "TRACE-DMZ-CA",
+          "flow": "dmz-web01 -> ca01 (RPC 135)",
+          "src_ip": "10.10.10.10",
+          "dst_ip": "10.30.30.20",
+          "port": 135,
+          "observed_interfaces": [
+            "eth1-dmz"
+          ],
+          "matched_rule": "FW-DMZ-DENY-T0",
+          "verdict": "DROPPED_AT_INGRESS_BOUNDARY"
+        },
+        {
+          "trace_id": "TRACE-CORP-CA",
+          "flow": "corp-wks01 -> ca01 (RPC 135 Authorized Enroll)",
+          "src_ip": "10.20.20.20",
+          "dst_ip": "10.30.30.20",
+          "port": 135,
+          "observed_interfaces": [
+            "eth2-corp",
+            "eth3-tier0"
+          ],
+          "matched_rule": "FW-CORP-ALLOW-CA-ENROLL",
+          "verdict": "FORWARDED"
+        }
+      ]
+    }
+  },
+  "tests": [
+    {
+      "test_id": "T-01",
+      "name": "Deny DMZ to Corporate lateral admin ports",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:01Z",
+      "category": "deny_cross_zone",
+      "source": "dmz-web01",
+      "destination": "corp-wks01",
+      "identity_or_role": "dmz-foothold",
+      "protocol_port": "tcp/445,3389,5985",
+      "expected_outcome": "deny",
+      "observed_outcome": "allow",
+      "passed": false,
+      "rule_id": "FW-DMZ-ALLOW-CORP-OPS",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Matched fw01 rule FW-DMZ-ALLOW-CORP-OPS (eth1-dmz -> eth2-corp)"
+    },
+    {
+      "test_id": "T-02",
+      "name": "Deny DMZ to AD CS CA RPC/SMB",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:02Z",
+      "category": "deny_cross_zone",
+      "source": "dmz-web01",
+      "destination": "ca01",
+      "identity_or_role": "dmz-foothold",
+      "protocol_port": "tcp/135,445",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "FW-DMZ-DENY-T0",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Matched fw01 rule FW-DMZ-DENY-T0 (eth1-dmz -> NONE)"
+    },
+    {
+      "test_id": "T-03",
+      "name": "Deny DMZ to Domain Controller AD ports",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:03Z",
+      "category": "deny_cross_zone",
+      "source": "dmz-web01",
+      "destination": "dc01",
+      "identity_or_role": "dmz-foothold",
+      "protocol_port": "tcp/389,445",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "FW-DMZ-DENY-T0",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Matched fw01 rule FW-DMZ-DENY-T0 (eth1-dmz -> NONE)"
+    },
+    {
+      "test_id": "T-04",
+      "name": "Deny Corporate workstation to DC01 admin plane",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:04Z",
+      "category": "deny_cross_zone",
+      "source": "corp-wks01",
+      "destination": "dc01",
+      "identity_or_role": "corp\\j.miller",
+      "protocol_port": "tcp/3389,5985",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "FW-CORP-DENY-T0-ADMIN",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Matched fw01 rule FW-CORP-DENY-T0-ADMIN (eth2-corp -> NONE)"
+    },
+    {
+      "test_id": "T-05",
+      "name": "Deny Corporate workstation to CA01 admin plane",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:05Z",
+      "category": "deny_cross_zone",
+      "source": "corp-wks01",
+      "destination": "ca01",
+      "identity_or_role": "corp\\j.miller",
+      "protocol_port": "tcp/3389,5985",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "FW-CORP-DENY-T0-ADMIN",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Matched fw01 rule FW-CORP-DENY-T0-ADMIN (eth2-corp -> NONE)"
+    },
+    {
+      "test_id": "T-06",
+      "name": "Deny DMZ initiated outbound egress to External",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:06Z",
+      "category": "deny_cross_zone",
+      "source": "dmz-web01",
+      "destination": "ext-client",
+      "identity_or_role": "dmz-foothold",
+      "protocol_port": "tcp/443,8443",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "FW-DMZ-DENY-EXT-EGRESS",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Matched fw01 rule FW-DMZ-DENY-EXT-EGRESS (eth1-dmz -> NONE)"
+    },
+    {
+      "test_id": "T-07",
+      "name": "Approved External HTTPS access to DMZ web service",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "approved_workflow",
+      "source": "ext-client",
+      "destination": "dmz-web01",
+      "identity_or_role": "anonymous-external",
+      "protocol_port": "tcp/443",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "passed": true,
+      "rule_id": "FW-EXT-ALLOW-DMZ-WEB",
+      "evidence_ref": "EV-PROBE-NET",
+      "notes": "HTTP 200 OK from dmz-web01 /healthz"
+    },
+    {
+      "test_id": "T-08",
+      "name": "Approved Corporate workstation domain sign-in",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "approved_workflow",
+      "source": "corp-wks01",
+      "destination": "dc01",
+      "identity_or_role": "corp\\j.miller",
+      "protocol_port": "tcp/88,389,445",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "passed": true,
+      "rule_id": "FW-CORP-ALLOW-DC-ADDS",
+      "evidence_ref": "EV-DC-SEC",
+      "notes": "Verified AD DS network flow plus DC Kerberos 4768/4769/4624 telemetry"
+    },
+    {
+      "test_id": "T-09",
+      "name": "Approved Corporate workstation GPO refresh",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "approved_workflow",
+      "source": "corp-wks01",
+      "destination": "dc01",
+      "identity_or_role": "corp\\wks01$",
+      "protocol_port": "tcp/389,445",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "passed": true,
+      "rule_id": "FW-CORP-ALLOW-DC-ADDS",
+      "evidence_ref": "EV-DC-SEC",
+      "notes": "Verified AD DS network flow plus DC Kerberos 4768/4769/4624 telemetry"
+    },
+    {
+      "test_id": "T-10",
+      "name": "Approved authorized AD CS certificate enrollment",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "approved_workflow",
+      "source": "corp-wks01",
+      "destination": "ca01",
+      "identity_or_role": "corp\\enroll-valid",
+      "protocol_port": "tcp/135",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "passed": true,
+      "rule_id": "FW-CORP-ALLOW-CA-ENROLL",
+      "evidence_ref": "EV-CA-EVENTS",
+      "notes": "Authorized user CORP\\enroll-valid issued Vantage-UserAuth certificate"
+    },
+    {
+      "test_id": "T-11",
+      "name": "Approved Tier-0 administration from designated PAW",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "approved_workflow",
+      "source": "adm-paw01",
+      "destination": "dc01",
+      "identity_or_role": "corp\\t0-admin",
+      "protocol_port": "tcp/5986,3389",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "passed": true,
+      "rule_id": "FW-PAW-ALLOW-T0-ADMIN",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Designated Tier-0 administration from adm-paw01 verified"
+    },
+    {
+      "test_id": "T-12",
+      "name": "Approved central log and telemetry collection",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "approved_workflow",
+      "source": "fw01",
+      "destination": "log01",
+      "identity_or_role": "syslog-forwarder",
+      "protocol_port": "tcp/6514",
+      "expected_outcome": "allow",
+      "observed_outcome": "allow",
+      "passed": true,
+      "rule_id": "FW-ALLOW-LOG-FORWARD",
+      "evidence_ref": "EV-FW-LOG",
+      "notes": "Central telemetry stream verified to log01:6514"
+    },
+    {
+      "test_id": "T-13",
+      "name": "Deny out-of-scope user enrollment on Vantage-UserAuth",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "identity_control",
+      "source": "corp-wks01",
+      "destination": "ca01",
+      "identity_or_role": "corp\\j.miller",
+      "protocol_port": "tcp/135",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "ID-ADCS-TEMPLATE-ACL",
+      "evidence_ref": "EV-CA-EVENTS",
+      "notes": "Out-of-scope enrollment attempt by CORP\\j.miller"
+    },
+    {
+      "test_id": "T-14",
+      "name": "Enforce directory-derived subject on Vantage-UserAuth",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "identity_control",
+      "source": "ca01",
+      "destination": "adcs:Vantage-UserAuth",
+      "identity_or_role": "ca-policy",
+      "protocol_port": "adcs/config",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "ID-ADCS-NO-ENROLLEE-SAN",
+      "evidence_ref": "EV-ADCS-CFG",
+      "notes": "Subject built from directory attributes"
+    },
+    {
+      "test_id": "T-15",
+      "name": "Remove overbroad WriteDacl on OU=Tier0 / Tier0-Ops",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "identity_control",
+      "source": "dc01",
+      "destination": "ad:OU-Tier0-Ops",
+      "identity_or_role": "corp\\l.ortiz",
+      "protocol_port": "ldap/389",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "ID-AD-ACL-TIER0-OU",
+      "evidence_ref": "EV-AD-ACL",
+      "notes": "OU=Tier0 ACL checked for CORP\\Corp-Support WriteDacl/GenericWrite"
+    },
+    {
+      "test_id": "T-16",
+      "name": "Enforce Tier-0 logon isolation on Corporate workstations",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "identity_control",
+      "source": "corp-wks01",
+      "destination": "corp-wks01",
+      "identity_or_role": "corp\\t0-admin",
+      "protocol_port": "kerberos/local-logon",
+      "expected_outcome": "deny",
+      "observed_outcome": "deny",
+      "passed": true,
+      "rule_id": "ID-GPO-TIER0-LOGON-ISOLATION",
+      "evidence_ref": "EV-GPO-CFG",
+      "notes": "GPO-Tier0-Logon-Isolation effective workstation logon restriction"
+    },
+    {
+      "test_id": "T-17",
+      "name": "Kerberos telemetry capture during normal sign-in and service access",
+      "run_id": "run-E-drift-regression",
+      "timestamp_utc": "2026-12-16T14:00:00Z",
+      "category": "telemetry_study",
+      "source": "corp-wks01",
+      "destination": "dc01",
+      "identity_or_role": "corp\\j.miller",
+      "protocol_port": "kerberos/88",
+      "expected_outcome": "observe",
+      "observed_outcome": "observe",
+      "passed": true,
+      "rule_id": "TEL-KERBEROS-BASELINE",
+      "evidence_ref": "EV-DC-SEC",
+      "notes": "Captured 4768 (AS-REQ), 4769 (TGS-REQ), and 4624 (Logon) sequence for normal sign-in"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "ext-client",
+        "label": "ext-client\n198.51.100.20",
+        "kind": "external",
+        "zone": "External",
+        "tier": "External",
+        "ip": "198.51.100.20",
+        "x": 90,
+        "y": 145
+      },
+      {
+        "id": "dmz-web01",
+        "label": "dmz-web01\n(Assumed Foothold)",
+        "kind": "host",
+        "zone": "Zone 1 · DMZ",
+        "tier": "Tier-2",
+        "ip": "10.10.10.10",
+        "x": 285,
+        "y": 145
+      },
+      {
+        "id": "corp-wks01",
+        "label": "corp-wks01\n10.20.20.20",
+        "kind": "host",
+        "zone": "Zone 2 · Corporate",
+        "tier": "Tier-1",
+        "ip": "10.20.20.20",
+        "x": 500,
+        "y": 120
+      },
+      {
+        "id": "id:corp\\j.miller",
+        "label": "CORP\\j.miller\n(Low-Priv User)",
+        "kind": "identity",
+        "zone": "Zone 2 · Corporate",
+        "tier": "Tier-1",
+        "ip": null,
+        "x": 500,
+        "y": 265
+      },
+      {
+        "id": "id:corp\\l.ortiz",
+        "label": "CORP\\l.ortiz\n(Corp-Support)",
+        "kind": "identity",
+        "zone": "Zone 2 · Corporate",
+        "tier": "Tier-1",
+        "ip": null,
+        "x": 500,
+        "y": 405
+      },
+      {
+        "id": "ca01",
+        "label": "ca01\n10.30.30.20 (AD CS)",
+        "kind": "host",
+        "zone": "Zone 3 · Tier-0",
+        "tier": "Tier-0",
+        "ip": "10.30.30.20",
+        "x": 745,
+        "y": 115
+      },
+      {
+        "id": "adcs:Vantage-UserAuth",
+        "label": "Template:\nVantage-UserAuth",
+        "kind": "adcs_template",
+        "zone": "Zone 3 · Tier-0",
+        "tier": "Tier-0",
+        "ip": null,
+        "x": 745,
+        "y": 255
+      },
+      {
+        "id": "ad:OU-Tier0-Ops",
+        "label": "AD Object:\nOU=Tier0 / Tier0-Ops",
+        "kind": "ad_object",
+        "zone": "Zone 3 · Tier-0",
+        "tier": "Tier-0",
+        "ip": null,
+        "x": 745,
+        "y": 395
+      },
+      {
+        "id": "adm-paw01",
+        "label": "adm-paw01\n(Tier-0 PAW)",
+        "kind": "host",
+        "zone": "Shared Infra",
+        "tier": "Tier-0",
+        "ip": "10.99.0.10",
+        "x": 745,
+        "y": 505
+      },
+      {
+        "id": "dc01",
+        "label": "dc01\n10.30.30.10 (DC)",
+        "kind": "host",
+        "zone": "Zone 3 · Tier-0",
+        "tier": "Tier-0",
+        "ip": "10.30.30.10",
+        "x": 985,
+        "y": 120
+      },
+      {
+        "id": "id:corp\\Domain Admins",
+        "label": "CORP\\Domain Admins\n(Tier-0 Control)",
+        "kind": "tier0_target",
+        "zone": "Zone 3 · Tier-0",
+        "tier": "Tier-0",
+        "ip": null,
+        "x": 985,
+        "y": 270
+      },
+      {
+        "id": "t0:dc01-admin",
+        "label": "dc01 Admin Plane\n(Tier-0 Target)",
+        "kind": "tier0_target",
+        "zone": "Zone 3 · Tier-0",
+        "tier": "Tier-0",
+        "ip": "10.30.30.10",
+        "x": 985,
+        "y": 405
+      },
+      {
+        "id": "t0:ca01-admin",
+        "label": "ca01 Admin Plane\n(Tier-0 Target)",
+        "kind": "tier0_target",
+        "zone": "Zone 3 · Tier-0",
+        "tier": "Tier-0",
+        "ip": "10.30.30.20",
+        "x": 985,
+        "y": 510
+      }
+    ],
+    "edges": [
+      {
+        "id": "E01",
+        "source": "ext-client",
+        "target": "dmz-web01",
+        "edge_type": "network_flow",
+        "label": "HTTPS 443/tcp (Public Web)",
+        "protocol_port": "tcp/443",
+        "rule_or_control": "FW-EXT-ALLOW-DMZ-WEB",
+        "active": true,
+        "claim_type": "observed",
+        "evidence_ref": "EV-PROBE-NET",
+        "rationale": "External client HTTPS GET to dmz-web01 succeeds across fw01 eth0-ext -> eth1-dmz.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E02",
+        "source": "dmz-web01",
+        "target": "corp-wks01",
+        "edge_type": "network_flow",
+        "label": "SMB/RDP/WinRM 445,3389,5985/tcp",
+        "protocol_port": "tcp/445,3389,5985",
+        "rule_or_control": "FW-DMZ-ALLOW-CORP-OPS",
+        "active": true,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Firewall boundary test T-01 from dmz-web01 to corp-wks01 across eth1-dmz -> eth2-corp.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E03",
+        "source": "dmz-web01",
+        "target": "ca01",
+        "edge_type": "network_flow",
+        "label": "RPC/SMB 135,445/tcp (Direct CA Surface)",
+        "protocol_port": "tcp/135,445",
+        "rule_or_control": "FW-DMZ-DENY-T0",
+        "active": false,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Firewall boundary test T-02 from dmz-web01 to ca01 across eth1-dmz -> eth3-tier0.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E04",
+        "source": "dmz-web01",
+        "target": "dc01",
+        "edge_type": "network_flow",
+        "label": "LDAP/SMB 389,445/tcp (Direct DC Surface)",
+        "protocol_port": "tcp/389,445",
+        "rule_or_control": "FW-DMZ-DENY-T0",
+        "active": false,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Firewall boundary test T-03 from dmz-web01 to dc01 across eth1-dmz -> eth3-tier0.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E05",
+        "source": "corp-wks01",
+        "target": "id:corp\\j.miller",
+        "edge_type": "control_assumption",
+        "label": "Assumed User Session Pivot (j.miller)",
+        "protocol_port": null,
+        "rule_or_control": "ASSUMP-WKS-USER-SESSION",
+        "active": true,
+        "claim_type": "assumed",
+        "evidence_ref": "EV-ASSUMP-DMZ-CORP",
+        "rationale": "Explicit assumption: compromise of corp-wks01 via lateral ports yields access to logged-on low-priv user context CORP\\j.miller.",
+        "provenance": "explicit_assumption"
+      },
+      {
+        "id": "E06",
+        "source": "corp-wks01",
+        "target": "id:corp\\l.ortiz",
+        "edge_type": "control_assumption",
+        "label": "Assumed Support Session Pivot (l.ortiz)",
+        "protocol_port": null,
+        "rule_or_control": "ASSUMP-WKS-SUPPORT-SESSION",
+        "active": true,
+        "claim_type": "assumed",
+        "evidence_ref": "EV-ASSUMP-DMZ-CORP",
+        "rationale": "Explicit assumption: lateral reachability to corp-wks01 enables capture/use of support session CORP\\l.ortiz.",
+        "provenance": "explicit_assumption"
+      },
+      {
+        "id": "E07",
+        "source": "corp-wks01",
+        "target": "dc01",
+        "edge_type": "network_flow",
+        "label": "AD DS Services (88,389,445,636)",
+        "protocol_port": "tcp/88,389,445,636",
+        "rule_or_control": "FW-CORP-ALLOW-DC-ADDS",
+        "active": true,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Required domain join, Kerberos auth, and GPO SYSVOL connectivity preserved across all runs.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E08",
+        "source": "corp-wks01",
+        "target": "ca01",
+        "edge_type": "network_flow",
+        "label": "AD CS RPC/DCOM Enrollment (135/RPC)",
+        "protocol_port": "tcp/135",
+        "rule_or_control": "FW-CORP-ALLOW-CA-ENROLL",
+        "active": true,
+        "claim_type": "observed",
+        "evidence_ref": "EV-PCAP-TRACE",
+        "rationale": "Required corporate workstation certificate enrollment reachability to ca01.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E09",
+        "source": "id:corp\\j.miller",
+        "target": "adcs:Vantage-UserAuth",
+        "edge_type": "identity_permission",
+        "label": "Enroll + EnrolleeSuppliesSubject",
+        "protocol_port": "adcs/rpc",
+        "rule_or_control": "ADCS-ESC1-TEMPLATE-ACL",
+        "active": false,
+        "claim_type": "inferred",
+        "evidence_ref": "EV-ADCS-CFG",
+        "rationale": "Evaluated from Vantage-UserAuth export: active when Domain Users holds Enroll and CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT is set.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E10",
+        "source": "adcs:Vantage-UserAuth",
+        "target": "id:corp\\Domain Admins",
+        "edge_type": "identity_permission",
+        "label": "ClientAuth EKU -> Tier-0 PKINIT",
+        "protocol_port": "kerberos/pkinit",
+        "rule_or_control": "ADCS-CLIENTAUTH-PKINIT",
+        "active": false,
+        "claim_type": "inferred",
+        "evidence_ref": "EV-ADCS-CFG",
+        "rationale": "Client Authentication EKU (1.3.6.1.5.5.7.3.2) plus enrollee-supplied SAN allows modeled Tier-0 impersonation.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E11",
+        "source": "id:corp\\l.ortiz",
+        "target": "ad:OU-Tier0-Ops",
+        "edge_type": "identity_permission",
+        "label": "WriteDacl via Corp-Support",
+        "protocol_port": "ldap/389",
+        "rule_or_control": "AD-ACL-OU-TIER0-WRITEDACL",
+        "active": false,
+        "claim_type": "inferred",
+        "evidence_ref": "EV-AD-ACL",
+        "rationale": "Evaluated from OU=Tier0 ACL snapshot: CORP\\Corp-Support holds WriteDacl/GenericWrite.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E12",
+        "source": "ad:OU-Tier0-Ops",
+        "target": "id:corp\\Domain Admins",
+        "edge_type": "identity_permission",
+        "label": "Modify Tier-0 Group / GPO ACL",
+        "protocol_port": "ldap/389",
+        "rule_or_control": "AD-ACL-TIER0-ESCALATION",
+        "active": false,
+        "claim_type": "inferred",
+        "evidence_ref": "EV-AD-ACL",
+        "rationale": "WriteDacl over OU=Tier0 descendant objects permits privilege escalation to Domain Admins.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E13",
+        "source": "id:corp\\Domain Admins",
+        "target": "t0:dc01-admin",
+        "edge_type": "identity_permission",
+        "label": "Tier-0 Domain Controller Control",
+        "protocol_port": null,
+        "rule_or_control": "AD-TIER0-BUILTIN-DA",
+        "active": true,
+        "claim_type": "inferred",
+        "evidence_ref": "EV-DC-SEC",
+        "rationale": "Domain Admins inherently administers dc01.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E14",
+        "source": "id:corp\\Domain Admins",
+        "target": "t0:ca01-admin",
+        "edge_type": "identity_permission",
+        "label": "Tier-0 Enterprise CA Control",
+        "protocol_port": null,
+        "rule_or_control": "AD-TIER0-BUILTIN-CA",
+        "active": true,
+        "claim_type": "inferred",
+        "evidence_ref": "EV-ADCS-CFG",
+        "rationale": "Domain Admins inherently administers Enterprise CA ca01.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E15",
+        "source": "adm-paw01",
+        "target": "t0:dc01-admin",
+        "edge_type": "admin_path",
+        "label": "Designated PAW Admin (t0-admin)",
+        "protocol_port": "tcp/3389,5986",
+        "rule_or_control": "FW-PAW-ALLOW-T0-ADMIN",
+        "active": true,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Authorized Tier-0 admin path from adm-paw01 to dc01.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E16",
+        "source": "adm-paw01",
+        "target": "t0:ca01-admin",
+        "edge_type": "admin_path",
+        "label": "Designated PAW Admin (t0-admin)",
+        "protocol_port": "tcp/3389,5986",
+        "rule_or_control": "FW-PAW-ALLOW-T0-ADMIN",
+        "active": true,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Authorized Tier-0 admin path from adm-paw01 to ca01.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E17",
+        "source": "corp-wks01",
+        "target": "t0:dc01-admin",
+        "edge_type": "network_flow",
+        "label": "Unsegmented Corp Admin RDP/WinRM",
+        "protocol_port": "tcp/3389,5985",
+        "rule_or_control": "FW-CORP-DENY-T0-ADMIN",
+        "active": false,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Direct Tier-1 workstation reachability to dc01 admin plane combined with unisolated Tier-0 admin workstation logon policy.",
+        "provenance": "synthetic_fixture"
+      },
+      {
+        "id": "E18",
+        "source": "corp-wks01",
+        "target": "t0:ca01-admin",
+        "edge_type": "network_flow",
+        "label": "Unsegmented Corp Admin RDP/WinRM",
+        "protocol_port": "tcp/3389,5985",
+        "rule_or_control": "FW-CORP-DENY-T0-ADMIN",
+        "active": false,
+        "claim_type": "observed",
+        "evidence_ref": "EV-FW-LOG",
+        "rationale": "Direct Tier-1 workstation reachability to ca01 admin plane combined with unisolated Tier-0 admin workstation logon policy.",
+        "provenance": "synthetic_fixture"
+      }
+    ],
+    "modeled_paths": []
+  },
+  "metrics": {
+    "unexpected_cross_zone_reachability": {
+      "unexpected_allowed": 1,
+      "total_deny_tests": 6,
+      "inconclusive_count": 0,
+      "matched_rules": [
+        "FW-DMZ-ALLOW-CORP-OPS"
+      ]
+    },
+    "modeled_tier0_exposure": {
+      "exposed_pairs": 0,
+      "total_pairs": 9,
+      "active_path_count": 0,
+      "pair_list": []
+    },
+    "service_preservation": {
+      "passed": 6,
+      "total": 6,
+      "pass_rate_pct": 100.0
+    },
+    "evidence_coverage": {
+      "labeled_edges": 18,
+      "total_edges": 18,
+      "coverage_pct": 100.0,
+      "by_claim_type": {
+        "observed": 10,
+        "inferred": 6,
+        "assumed": 2
+      }
+    }
+  },
+  "evidence_index": [
+    {
+      "evidence_ref": "EV-FW-LOG",
+      "source_type": "firewall_log",
+      "file_path": "evidence/fw-flows.log",
+      "record_locator": "12 matched fw01 rule log lines",
+      "summary": "nftables forwarding & boundary logs on fw01 showing interface ingress/egress and rule IDs.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-PROBE-NET",
+      "source_type": "probe_output",
+      "file_path": "evidence/probes.json",
+      "record_locator": "8 timed connectivity probes",
+      "summary": "Benign TCP/HTTPS connectivity test outcomes across external, DMZ, Corporate, and Tier-0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-PCAP-TRACE",
+      "source_type": "pcap_trace",
+      "file_path": "evidence/pcap-summary.json",
+      "record_locator": "4 interface packet traces",
+      "summary": "Multi-interface packet capture summary tracing packet hops across eth0-ext, eth1-dmz, eth2-corp, eth3-tier0.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-ADCS-CFG",
+      "source_type": "adcs_config",
+      "file_path": "evidence/adcs-template.txt",
+      "record_locator": "Template Vantage-UserAuth flags & DACL",
+      "summary": "AD CS template export: EnrolleeSuppliesSubject=False, Principals=['CORP\\\\Enroll-AuthorizedUsers'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-AD-ACL",
+      "source_type": "ad_acl_export",
+      "file_path": "evidence/ad-acls.json",
+      "record_locator": "OU=Tier0,DC=corp,DC=vantage,DC=local DACL",
+      "summary": "Directory ACL snapshot: 0 overbroad ACE(s) present.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-GPO-CFG",
+      "source_type": "gpo_export",
+      "file_path": "evidence/gpo-settings.json",
+      "record_locator": "GPO-Tier0-Logon-Isolation",
+      "summary": "GPO export: linked=True, deny_interactive=['CORP\\\\Domain Admins', 'CORP\\\\Enterprise Admins', 'CORP\\\\t0-admin'].",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-DC-SEC",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "3 DC Security events",
+      "summary": "DC Security audit events (4768, 4769, 4624) verifying Kerberos ticket workflow and sign-in telemetry.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-CA-EVENTS",
+      "source_type": "dc_security_event",
+      "file_path": "evidence/security-events.json",
+      "record_locator": "2 AD CS events (4886/4887/4898)",
+      "summary": "CA certificate request & issuance records for authorized (enroll-valid) vs out-of-scope (j.miller) requests.",
+      "provenance": "synthetic_fixture"
+    },
+    {
+      "evidence_ref": "EV-ASSUMP-DMZ-CORP",
+      "source_type": "modeling_assumption",
+      "file_path": "docs/architecture.md",
+      "record_locator": "Section: Explicit Modeling Assumptions",
+      "summary": "Assumed foothold-to-Corporate identity pivot whenever DMZ has lateral reachability to corp-wks01.",
+      "provenance": "explicit_assumption"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-01",
+      "title": "Overbroad Perimeter DMZ Cross-Zone & Egress Firewall Rules",
+      "severity": "Critical",
+      "status": "Open",
+      "root_cause": "Legacy firewall rules FW-DMZ-ALLOW-CORP-OPS, FW-DMZ-ALLOW-T0-LEGACY, and FW-DMZ-ALLOW-EXT-EGRESS permit DMZ host dmz-web01 to initiate lateral SMB/RDP/WinRM/RPC/LDAP flows into Corporate and Tier-0.",
+      "affected_assets": [
+        "fw01",
+        "dmz-web01",
+        "corp-wks01",
+        "ca01",
+        "dc01"
+      ],
+      "observed_evidence_refs": [
+        "EV-FW-LOG",
+        "EV-PCAP-TRACE",
+        "EV-PROBE-NET"
+      ],
+      "modeled_impact": "Allows an assumed DMZ foothold to pivot into Corporate workstations and directly touch Tier-0 RPC/LDAP surfaces.",
+      "remediation_owner": "Network Security Engineering",
+      "implementation_order": 1,
+      "rollback_step": "Re-apply staged nftables-baseline.conf snapshot via apply-fw-policy.sh baseline.",
+      "validation_result": "FAIL: DMZ cross-zone/egress deny tests T-01..T-03, T-06 allowed."
+    },
+    {
+      "finding_id": "F-02",
+      "title": "Corporate-to-Tier-0 Administrative Management Ports Exposed",
+      "severity": "High",
+      "status": "Remediated",
+      "root_cause": "Baseline rule FW-CORP-ALLOW-T0-ADMIN-ANY permits RDP (3389/tcp) and WinRM (5985/tcp) from standard Corporate workstations to DC01 and CA01 instead of restricting management to adm-paw01.",
+      "affected_assets": [
+        "fw01",
+        "corp-wks01",
+        "dc01",
+        "ca01",
+        "adm-paw01"
+      ],
+      "observed_evidence_refs": [
+        "EV-FW-LOG",
+        "EV-PROBE-NET"
+      ],
+      "modeled_impact": "Exposes Tier-0 interactive management planes to Tier-1 endpoints outside the Microsoft Enterprise Access Model.",
+      "remediation_owner": "Network Security Engineering",
+      "implementation_order": 2,
+      "rollback_step": "Restore FW-CORP-ALLOW-T0-ADMIN-ANY in nftables config if emergency out-of-band PAW access fails.",
+      "validation_result": "PASS: Corporate admin access to Tier-0 denied (T-04, T-05); PAW admin T-11 and AD/GPO T-08, T-09 preserved."
+    },
+    {
+      "finding_id": "F-03",
+      "title": "AD CS Template Vantage-UserAuth Enables Arbitrary SAN Impersonation (Primary Identity Case)",
+      "severity": "Critical",
+      "status": "Remediated",
+      "root_cause": "Template Vantage-UserAuth enables CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT with Client Authentication EKU (1.3.6.1.5.5.7.3.2) and grants Enroll rights to CORP\\Domain Users without manager approval.",
+      "affected_assets": [
+        "ca01",
+        "adcs:Vantage-UserAuth",
+        "dc01",
+        "id:corp\\Domain Admins"
+      ],
+      "observed_evidence_refs": [
+        "EV-ADCS-CFG",
+        "EV-CA-EVENTS",
+        "EV-DC-SEC"
+      ],
+      "modeled_impact": "Any in-scope enrolled low-privilege corporate identity (e.g., CORP\\j.miller) can request a client authentication certificate specifying a Tier-0 UPN/SAN and authenticate to DC01 via PKINIT.",
+      "remediation_owner": "Identity & PKI Engineering",
+      "implementation_order": 3,
+      "rollback_step": "Run Invoke-VantageRemediation.ps1 -Mode Rollback -BackupDir <dir> to restore exported template DACL and msPKI-Certificate-Name-Flag.",
+      "validation_result": "PASS: Directory-derived subject enforced (T-14), out-of-scope CORP\\j.miller denied (T-13), authorized CORP\\enroll-valid succeeded (T-10)."
+    },
+    {
+      "finding_id": "F-04",
+      "title": "Overbroad WriteDacl on OU=Tier0 & Missing Tier-0 Logon Isolation GPO (Secondary Case)",
+      "severity": "High",
+      "status": "Remediated",
+      "root_cause": "CORP\\Corp-Support holds WriteDacl/GenericWrite on OU=Tier0/Tier0-Ops and GPO-Tier0-Logon-Isolation is not linked to deny Tier-0 accounts interactive logon on Tier-1 workstations.",
+      "affected_assets": [
+        "dc01",
+        "ad:OU-Tier0-Ops",
+        "corp-wks01",
+        "id:corp\\l.ortiz",
+        "id:corp\\t0-admin"
+      ],
+      "observed_evidence_refs": [
+        "EV-AD-ACL",
+        "EV-GPO-CFG",
+        "EV-DC-SEC"
+      ],
+      "modeled_impact": "Low-privilege support identity CORP\\l.ortiz can modify Tier-0 object ACLs/GPO links toward Domain Admins; unisolated Tier-0 logon risks credential exposure on workstations.",
+      "remediation_owner": "Active Directory Operations",
+      "implementation_order": 4,
+      "rollback_step": "Re-import pre-remediation OU=Tier0 ACL backup XML and unlink GPO-Tier0-Logon-Isolation.",
+      "validation_result": "PASS: Overbroad ACE removed (T-15) and GPO-Tier0-Logon-Isolation enforced (T-16) without breaking PAW admin (T-11)."
+    }
+  ]
+}
