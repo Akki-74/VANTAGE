@@ -289,7 +289,7 @@
           "finding_id": { "type": "string" },
           "title": { "type": "string" },
           "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Info"] },
-          "status": { "type": "string", "enum": ["Open", "Mitigated-NetworkOnly", "Mitigated-IdentityOnly", "Remediated", "Regressed"] },
+          "status": { "type": "string", "enum": ["Open", "Mitigated-NetworkOnly", "Mitigated-IdentityOnly", "Remediated", "Regressed", "Inconclusive"] },
           "root_cause": { "type": "string" },
           "affected_assets": { "type": "array", "items": { "type": "string" } },
           "observed_evidence_refs": { "type": "array", "items": { "type": "string" } },

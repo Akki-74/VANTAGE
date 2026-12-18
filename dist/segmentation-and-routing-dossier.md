@@ -27,9 +27,9 @@
 | `FW-CORP-DENY-T0-ADMIN` | **DENY** | corp-wks01 (10.20.20.0/24) -> dc01, ca01 (10.30.30.10, 10.30.30.20) | `22, 3389, 5985, 5986/tcp` | Restrict Tier-0 administrative interfaces exclusively to adm-paw01. | T-04, T-05 |
 | `FW-DMZ-DENY-EXT-EGRESS` | **DENY** | dmz-web01 (10.10.10.10) -> ext-client / 0.0.0.0/0 | `any outbound initiation` | Block unapproved outbound C2 / exfiltration egress initiated from DMZ. | T-06 |
 
-## 3. Intended vs. Observed Network Matrix Across Runs A–D
+## 3. Intended vs. Observed Network Matrix Across Supplied Runs (4 run(s))
 
-| Test ID | Flow | Expected | Run A (Base) | Run B (Net Hardened) | Run C (ID Hardened) | Run D (Combined) | Attribution |
+| Test ID | Flow | Expected | run-A-baseline (baseline/baseline) | run-B-network-hardened (hardened/baseline) | run-C-identity-hardened (baseline/hardened) | run-D-combined-hardened (hardened/hardened) | Attribution |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T-01` | `dmz-web01 -> corp-wks01` (`tcp/445,3389,5985`) | `deny` | allow (`FW-DMZ-ALLOW-CORP-OPS`) | deny (`FW-DMZ-DENY-CORP`) | allow (`FW-DMZ-ALLOW-CORP-OPS`) | deny (`FW-DMZ-DENY-CORP`) | FW-DMZ-ALLOW-CORP-OPS -> FW-DMZ-DENY-CORP |
 | `T-02` | `dmz-web01 -> ca01` (`tcp/135,445`) | `deny` | allow (`FW-DMZ-ALLOW-T0-LEGACY`) | deny (`FW-DMZ-DENY-T0`) | allow (`FW-DMZ-ALLOW-T0-LEGACY`) | deny (`FW-DMZ-DENY-T0`) | FW-DMZ-ALLOW-T0-LEGACY -> FW-DMZ-DENY-T0 |

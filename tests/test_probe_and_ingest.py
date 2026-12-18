@@ -1,13 +1,17 @@
-"""Tests for benign TCP/HTTP probe runner and raw lab log ingestion."""
+"""Tests for benign TCP/HTTP probe runner, live collector helpers, and raw lab log ingestion."""
 
 from __future__ import annotations
 
 import http.server
+import importlib.util
+import json
+import re
+import shutil
 import threading
 from pathlib import Path
 
 from vantage.ingest import ingest_raw_run, parse_certutil_template_text, parse_firewall_log
-from vantage.models import find_repo_root
+from vantage.models import find_repo_root, load_json, write_json
 from vantage.probe import run_probes
 from vantage.validator import validate_bundle
 
@@ -30,14 +34,11 @@ def test_run_probes_against_local_loopback_http_and_closed_port() -> None:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
-    # Reserve a guaranteed closed ephemeral port
     probe_sock = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _HealthHandler)
     closed_port = probe_sock.server_address[1]
     probe_sock.server_close()
 
     try:
-        # Convert T-07 temporarily in-memory via host_map using http_get vs https_get
-        # We test tcp_connect on T-01 (closed -> deny) and T-12 (open -> allow)
         payload = run_probes(
             matrix_path=ROOT / "configs" / "test-matrix.json",
             run_id="test-loopback",
@@ -48,7 +49,9 @@ def test_run_probes_against_local_loopback_http_and_closed_port() -> None:
             timeout=0.5,
         )
         by_id = {r["test_id"]: r for r in payload["results"]}
-        assert by_id["T-01"]["observed_outcome"] == "deny"
+        # Closed/refused connection without fw01 log must remain inconclusive, never 'deny'
+        assert by_id["T-01"]["observed_outcome"] == "inconclusive"
+        assert "inconclusive" in by_id["T-01"]["detail"]
         assert by_id["T-12"]["observed_outcome"] == "allow"
     finally:
         server.shutdown()
@@ -81,3 +84,80 @@ def test_ingest_raw_run_into_temp_directory(tmp_path: Path) -> None:
     assert bundle["run_id"] == "run-B-network-hardened"
     res = validate_bundle(out_dir)
     assert res.ok, res.errors
+
+
+def test_ingest_succeeds_without_pcap_summary_and_matches_untagged_fw_logs(tmp_path: Path) -> None:
+    raw_dir = tmp_path / "raw"
+    shutil.copytree(ROOT / "runs" / "run-D-combined-hardened" / "raw", raw_dir)
+    (raw_dir / "pcap-summary.json").unlink()
+
+    # Strip synthetic TEST=T-xx tags to verify real kernel nftables log matching by IP/port
+    fw_text = (raw_dir / "fw-flows.log").read_text(encoding="utf-8")
+    (raw_dir / "fw-flows.log").write_text(re.sub(r"TEST=T-\d+\s+", "", fw_text), encoding="utf-8")
+
+    out_dir = tmp_path / "out"
+    bundle = ingest_raw_run(raw_dir, out_dir)
+    res = validate_bundle(out_dir)
+    assert res.ok, res.errors
+    assert bundle["metrics"]["unexpected_cross_zone_reachability"]["unexpected_allowed"] == 0
+    assert bundle["metrics"]["service_preservation"]["pass_rate_pct"] == 100.0
+    assert all(ev["evidence_ref"] != "EV-PCAP-TRACE" for ev in bundle["evidence_index"])
+
+
+def test_ingest_keeps_missing_fw_log_and_empty_ca_events_inconclusive(tmp_path: Path) -> None:
+    raw_dir = tmp_path / "raw"
+    shutil.copytree(ROOT / "runs" / "run-D-combined-hardened" / "raw", raw_dir)
+    # Remove fw-flows.log and empty ca_events while keeping a probe file claiming 'deny'
+    (raw_dir / "fw-flows.log").unlink()
+    sec = load_json(raw_dir / "security-events.json")
+    sec["ca_events"] = []
+    write_json(raw_dir / "security-events.json", sec)
+
+    out_dir = tmp_path / "out"
+    bundle = ingest_raw_run(raw_dir, out_dir)
+    res = validate_bundle(out_dir)
+    assert res.ok, res.errors
+
+    by_id = {t["test_id"]: t for t in bundle["tests"]}
+    assert by_id["T-01"]["observed_outcome"] == "inconclusive"
+    assert by_id["T-01"]["rule_id"] is None
+    assert by_id["T-10"]["observed_outcome"] == "inconclusive"
+    assert by_id["T-13"]["observed_outcome"] == "inconclusive"
+
+    findings = {f["finding_id"]: f for f in bundle["findings"]}
+    assert findings["F-01"]["status"] == "Inconclusive"
+    assert findings["F-02"]["status"] == "Inconclusive"
+    assert findings["F-03"]["status"] == "Inconclusive"
+
+
+def test_summarize_pcap_helper_builds_valid_pcap_summary(tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location(
+        "summarize_pcap", ROOT / "lab" / "collectors" / "summarize_pcap.py"
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    pcap_txt_dir = tmp_path / "pcap_txt"
+    pcap_txt_dir.mkdir()
+    (pcap_txt_dir / "eth0-ext.txt").write_text(
+        "10:00:00.100 IP 198.51.100.20.51234 > 10.10.10.10.443: tcp 0\n",
+        encoding="utf-8",
+    )
+    (pcap_txt_dir / "eth1-dmz.txt").write_text(
+        "10:00:00.101 IP 198.51.100.20.51234 > 10.10.10.10.443: tcp 0\n"
+        "10:00:01.100 IP 10.10.10.10.40001 > 10.20.20.20.445: tcp 0\n",
+        encoding="utf-8",
+    )
+
+    summary = mod.build_pcap_summary(
+        fw_log_path=ROOT / "runs" / "run-D-combined-hardened" / "raw" / "fw-flows.log",
+        pcap_txt_dir=pcap_txt_dir,
+    )
+    assert summary["capture_host"] == "fw01.vantage.local"
+    traces = {t["trace_id"]: t for t in summary["traces"]}
+    assert traces["TRACE-EXT-WEB"]["observed_interfaces"] == ["eth0-ext", "eth1-dmz"]
+    assert traces["TRACE-EXT-WEB"]["verdict"] == "FORWARDED"
+    assert traces["TRACE-DMZ-CORP"]["observed_interfaces"] == ["eth1-dmz"]
+    assert traces["TRACE-DMZ-CORP"]["verdict"] == "DROPPED_AT_INGRESS_BOUNDARY"
+    assert json.dumps(summary)

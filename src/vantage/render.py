@@ -513,8 +513,8 @@ function renderCurrentRun() {{
 
   document.getElementById("kpi-grid").innerHTML = `
     <div class="kpi"><div class="kpi-label">Unexpected Cross-Zone</div>
-      <div class="kpi-val" style="color:${{m.unexpected_cross_zone_reachability.unexpected_allowed===0?'#10b981':'#ef4444'}}">${{m.unexpected_cross_zone_reachability.unexpected_allowed}} / ${{m.unexpected_cross_zone_reachability.total_deny_tests}}</div>
-      <div class="kpi-sub">Deny tests unexpectedly allowed</div></div>
+      <div class="kpi-val" style="color:${{m.unexpected_cross_zone_reachability.unexpected_allowed===0 && m.unexpected_cross_zone_reachability.inconclusive_count===0?'#10b981':(m.unexpected_cross_zone_reachability.unexpected_allowed===0?'#f59e0b':'#ef4444')}}">${{m.unexpected_cross_zone_reachability.unexpected_allowed}} / ${{m.unexpected_cross_zone_reachability.total_deny_tests}}</div>
+      <div class="kpi-sub">Deny tests unexpectedly allowed (${{m.unexpected_cross_zone_reachability.inconclusive_count}} inconclusive)</div></div>
     <div class="kpi"><div class="kpi-label">Modeled Tier-0 Exposure</div>
       <div class="kpi-val" style="color:${{m.modeled_tier0_exposure.exposed_pairs===0?'#10b981':'#ef4444'}}">${{m.modeled_tier0_exposure.exposed_pairs}} / ${{m.modeled_tier0_exposure.total_pairs}}</div>
       <div class="kpi-sub">${{m.modeled_tier0_exposure.active_path_count}} modeled path(s)</div></div>
@@ -590,7 +590,7 @@ function renderCurrentRun() {{
   document.getElementById("findings-panel").innerHTML = b.findings.map(f => `
     <div style="margin-bottom:10px;padding:8px 10px;background:#1e293b;border-radius:8px;font-size:12.5px;">
       <strong>${{esc(f.finding_id)}} · ${{esc(f.title)}}</strong>
-      <span class="pill ${{f.status==='Remediated'?'pill-ok':'pill-bad'}}">${{esc(f.status)}}</span>
+      <span class="pill ${{f.status==='Remediated'?'pill-ok':(f.status==='Inconclusive'?'pill-warn':'pill-bad')}}">${{esc(f.status)}}</span>
       <div style="color:#cbd5e1;margin-top:4px;">${{esc(f.validation_result)}}</div>
     </div>
   `).join("");
@@ -626,6 +626,45 @@ renderCurrentRun();
     out_path.write_text(html_doc, encoding="utf-8")
 
 
+def _select_factorial_roles(
+    bundles: list[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any] | None, dict[str, Any]]:
+    """Identify Baseline, Net-Hardened, ID-Hardened, and Final Retest bundles regardless of run_id naming."""
+    run_a = next(
+        (
+            b
+            for b in bundles
+            if b["policy_versions"]["network_policy"] == "baseline"
+            and b["policy_versions"]["identity_policy"] == "baseline"
+        ),
+        bundles[0],
+    )
+    run_d = bundles[-1]
+    run_b = next(
+        (
+            b
+            for b in bundles
+            if b is not run_a
+            and b is not run_d
+            and b["policy_versions"]["network_policy"] == "hardened"
+            and b["policy_versions"]["identity_policy"] == "baseline"
+        ),
+        None,
+    )
+    run_c = next(
+        (
+            b
+            for b in bundles
+            if b is not run_a
+            and b is not run_d
+            and b["policy_versions"]["network_policy"] == "baseline"
+            and b["policy_versions"]["identity_policy"] == "hardened"
+        ),
+        None,
+    )
+    return run_a, run_b, run_c, run_d
+
+
 def render_markdown_reports(
     bundles: list[dict[str, Any]],
     comparison: dict[str, Any],
@@ -635,9 +674,7 @@ def render_markdown_reports(
     out_dir: Path,
 ) -> None:
     """Write Segmentation Dossier, Enterprise Pentest Report, and Evidence Index."""
-    by_id = {b["run_id"]: b for b in bundles}
-    run_a = by_id.get("run-A-baseline", bundles[0])
-    run_d = by_id.get("run-D-combined-hardened", bundles[-1])
+    run_a, run_b, run_c, run_d = _select_factorial_roles(bundles)
 
     # 1. Segmentation and Routing Dossier
     dossier_lines = [
@@ -673,26 +710,32 @@ def render_markdown_reports(
             f"| `{rule['rule_id']}` | **{rule['action'].upper()}** | {rule['src_host']} -> {rule['dst_host']} | `{rule['ports']}` | {rule['business_purpose']} | {', '.join(rule['test_ids'])} |"
         )
 
+    run_headers = [
+        f"{b['run_id']} ({b['policy_versions']['network_policy']}/{b['policy_versions']['identity_policy']})"
+        for b in bundles
+    ]
+    header_row = "| Test ID | Flow | Expected | " + " | ".join(run_headers) + " | Attribution |"
+    sep_row = "| :--- | :--- | :--- | " + " | ".join(":---" for _ in bundles) + " | :--- |"
+
     dossier_lines.extend(
         [
             "",
-            "## 3. Intended vs. Observed Network Matrix Across Runs A–D",
+            f"## 3. Intended vs. Observed Network Matrix Across Supplied Runs ({len(bundles)} run(s))",
             "",
-            "| Test ID | Flow | Expected | Run A (Base) | Run B (Net Hardened) | Run C (ID Hardened) | Run D (Combined) | Attribution |",
-            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+            header_row,
+            sep_row,
         ]
     )
-    core_ids = [r["run_id"] for r in comparison["runs"] if r["run_id"].startswith("run-") and "drift" not in r["run_id"]]
-    core_bundles = [by_id[rid] for rid in core_ids]
-    test_Order = [t["test_id"] for t in run_a["tests"] if t["category"] in {"deny_cross_zone", "approved_workflow"}]
-    for tid in test_Order:
+    test_order = [t["test_id"] for t in run_a["tests"] if t["category"] in {"deny_cross_zone", "approved_workflow"}]
+    for tid in test_order:
         t0 = next(t for t in run_a["tests"] if t["test_id"] == tid)
         cols = []
-        for cb in core_bundles[:4]:
-            ct = next(t for t in cb["tests"] if t["test_id"] == tid)
-            cols.append(f"{ct['observed_outcome']} (`{ct.get('rule_id') or '-'}`)")
-        while len(cols) < 4:
-            cols.append("-")
+        for cb in bundles:
+            ct = next((t for t in cb["tests"] if t["test_id"] == tid), None)
+            if ct is None:
+                cols.append("missing")
+            else:
+                cols.append(f"{ct['observed_outcome']} (`{ct.get('rule_id') or '-'}`)")
         t_end = next((t for t in run_d["tests"] if t["test_id"] == tid), t0)
         attr = (
             f"{t0.get('rule_id') or '-'} -> {t_end.get('rule_id') or '-'}"
@@ -711,9 +754,15 @@ def render_markdown_reports(
             "",
         ]
     )
-    for trace in run_d["config_snapshots"].get("pcap_summary", {}).get("traces", []):
+    traces = run_d["config_snapshots"].get("pcap_summary", {}).get("traces", [])
+    if traces:
+        for trace in traces:
+            dossier_lines.append(
+                f"- **`{trace['trace_id']}` ({trace['flow']}):** `{trace['src_ip']} -> {trace['dst_ip']}:{trace['port']}` | Observed interfaces: `{' -> '.join(trace['observed_interfaces'])}` | Verdict: **{trace['verdict']}** (`{trace['matched_rule']}`)"
+            )
+    else:
         dossier_lines.append(
-            f"- **`{trace['trace_id']}` ({trace['flow']}):** `{trace['src_ip']} -> {trace['dst_ip']}:{trace['port']}` | Observed interfaces: `{' -> '.join(trace['observed_interfaces'])}` | Verdict: **{trace['verdict']}** (`{trace['matched_rule']}`)"
+            f"- No interface packet traces (`pcap-summary.json`) supplied for `{run_d['run_id']}`; boundary attribution derives from `fw-flows.log`."
         )
 
     (out_dir / "segmentation-and-routing-dossier.md").write_text("\n".join(dossier_lines) + "\n", encoding="utf-8")
@@ -726,15 +775,65 @@ def render_markdown_reports(
     gpo_before = run_a["config_snapshots"]["gpo_tier0_isolation"]
     gpo_after = run_d["config_snapshots"]["gpo_tier0_isolation"]
 
+    modes = sorted({b["evidence_mode"] for b in bundles})
+    modes_str = ", ".join(f"`{m}`" for m in modes)
+    md = run_d["metrics"]
+    unexp_d = md["unexpected_cross_zone_reachability"]["unexpected_allowed"]
+    tot_deny_d = md["unexpected_cross_zone_reachability"]["total_deny_tests"]
+    inc_deny_d = md["unexpected_cross_zone_reachability"].get("inconclusive_count", 0)
+    exp_d = md["modeled_tier0_exposure"]["exposed_pairs"]
+    tot_pairs_d = md["modeled_tier0_exposure"]["total_pairs"]
+    svc_pct_d = md["service_preservation"]["pass_rate_pct"]
+    svc_pass_d = md["service_preservation"]["passed"]
+    svc_tot_d = md["service_preservation"]["total"]
+    cov_pct_d = md["evidence_coverage"]["coverage_pct"]
+    tot_inc_d = sum(1 for t in run_d["tests"] if t.get("observed_outcome") == "inconclusive")
+
+    single_control_notes: list[str] = []
+    if run_b is not None:
+        mb = run_b["metrics"]
+        single_control_notes.append(
+            f"network hardening alone (`{run_b['run_id']}`: "
+            f"`{mb['unexpected_cross_zone_reachability']['unexpected_allowed']}/{mb['unexpected_cross_zone_reachability']['total_deny_tests']}` unexpected network flows, "
+            f"`{mb['modeled_tier0_exposure']['exposed_pairs']}/{mb['modeled_tier0_exposure']['total_pairs']}` Tier-0 identity pairs exposed)"
+        )
+    if run_c is not None:
+        mc = run_c["metrics"]
+        single_control_notes.append(
+            f"identity hardening alone (`{run_c['run_id']}`: "
+            f"`{mc['modeled_tier0_exposure']['exposed_pairs']}/{mc['modeled_tier0_exposure']['total_pairs']}` modeled Tier-0 pairs, "
+            f"`{mc['unexpected_cross_zone_reachability']['unexpected_allowed']}/{mc['unexpected_cross_zone_reachability']['total_deny_tests']}` unexpected cross-zone flows)"
+        )
+    prefix_clause = (
+        "Comparing single-layer controls shows " + "; ".join(single_control_notes) + ". "
+        if single_control_notes
+        else ""
+    )
+
+    if unexp_d == 0 and inc_deny_d == 0 and exp_d == 0 and svc_pct_d == 100.0 and cov_pct_d == 100.0 and tot_inc_d == 0:
+        final_finding_summary = (
+            f"{prefix_clause}Final run `{run_d['run_id']}` achieves **{unexp_d}/{tot_deny_d} unexpected cross-zone flows**, "
+            f"**{exp_d}/{tot_pairs_d} modeled Tier-0 exposure**, **{svc_pct_d}% service preservation ({svc_pass_d}/{svc_tot_d} approved workflows passing)**, "
+            f"and **{cov_pct_d}% edge evidence coverage**."
+        )
+    else:
+        final_finding_summary = (
+            f"{prefix_clause}Final run `{run_d['run_id']}` **did not achieve full remediation**: "
+            f"**{unexp_d}/{tot_deny_d} unexpected cross-zone flows** ({inc_deny_d} inconclusive), "
+            f"**{exp_d}/{tot_pairs_d} modeled Tier-0 exposure**, "
+            f"**{svc_pct_d}% service preservation ({svc_pass_d}/{svc_tot_d} approved workflows passing)**, "
+            f"**{cov_pct_d}% edge evidence coverage**, and **{tot_inc_d} total inconclusive test(s)**."
+        )
+
     report_lines = [
         "# VANTAGE — Enterprise Penetration Testing and Remediation Report",
         "",
         "## 1. Executive Summary",
         f"- **Research Question:** {run_a['research_question']}",
-        f"- **Evidence Provenance Note:** Current published portfolio run set uses `evidence_mode = {run_a['evidence_mode']}` ({run_a['provenance_notice']}). The exact same `vantage ingest` pipeline processes live VM telemetry once staged.",
-        "- **Key Finding:** Neither network segmentation alone (Run B: `0/6` unexpected network flows, yet `6/9` Tier-0 identity pairs remain exposed) nor identity hardening alone (Run C: `0/9` modeled AD CS/ACL paths, yet `6/6` cross-zone/admin boundary tests fail) fully secures Tier-0. Combining both controls in Run D achieves **0/6 unexpected cross-zone flows**, **0/9 modeled Tier-0 exposure**, **100% service preservation (6/6 approved workflows passing)**, and **100% edge evidence coverage**.",
+        f"- **Evidence Provenance Note:** Rendered run set uses `evidence_mode` = {modes_str} ({run_d['provenance_notice']}).",
+        f"- **Key Finding:** {final_finding_summary}",
         "",
-        "## 2. Four-Run Factorial Scorecard",
+        "## 2. Run Comparison Scorecard",
         "",
         "| Run | Network Policy | Identity Policy | Unexpected Cross-Zone | Modeled Tier-0 Pairs | Service Preservation | Evidence Coverage |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
@@ -749,7 +848,7 @@ def render_markdown_reports(
             "",
             "## 3. Scope, Starting Conditions, and Explicit Assumptions",
             "- **In-Scope Starting Conditions:** Assumed DMZ foothold (`dmz-web01`), low-privilege Corporate user (`CORP\\j.miller`), and Corporate support identity (`CORP\\l.ortiz`).",
-            "- **Explicit Modeling Assumption (`EV-ASSUMP-DMZ-CORP`):** When `fw01` permits lateral reachability from `dmz-web01` to `corp-wks01` (`E02`), the graph explicitly labels edges `E05` and `E06` as `assumed` pivots to active workstation sessions (`j.miller` / `l.ortiz`). Blocking `E02` in Runs B and D severs the DMZ foothold chain cleanly.",
+            "- **Explicit Modeling Assumption (`EV-ASSUMP-DMZ-CORP`):** When `fw01` permits lateral reachability from `dmz-web01` to `corp-wks01` (`E02`), the graph explicitly labels edges `E05` and `E06` as `assumed` pivots to active workstation sessions (`j.miller` / `l.ortiz`). Blocking `E02` severs the DMZ foothold chain cleanly.",
             "- **Visual Comparison:** [attack-path-baseline-vs-hardened.svg](./attack-path-baseline-vs-hardened.svg) and [index.html](./index.html).",
             "",
             "## 4. Detailed Findings & Remediation Retest",
@@ -761,15 +860,15 @@ def render_markdown_reports(
         report_lines.extend(
             [
                 f"### {fid} · {f_base['title']}",
-                f"- **Severity:** {f_base['severity']} | **Baseline Status:** {f_base['status']} -> **Run D Retest:** **{f_retest['status']}**",
+                f"- **Severity:** {f_base['severity']} | **Baseline ({run_a['run_id']}) Status:** {f_base['status']} -> **Retest ({run_d['run_id']}):** **{f_retest['status']}**",
                 f"- **Affected Assets:** {', '.join(f'`{a}`' for a in f_base['affected_assets'])}",
                 f"- **Root Cause:** {f_base['root_cause']}",
                 f"- **Observed Evidence Refs:** {', '.join(f'`{r}`' for r in f_base['observed_evidence_refs'])}",
                 f"- **Modeled Impact:** {f_base['modeled_impact']}",
                 f"- **Remediation Owner & Order:** {f_base['remediation_owner']} (Order #{f_base['implementation_order']})",
                 f"- **Rollback Plan:** {f_base['rollback_step']}",
-                f"- **Baseline Validation:** {f_base['validation_result']}",
-                f"- **Run D Validation Retest:** {f_retest['validation_result']}",
+                f"- **Baseline Validation ({run_a['run_id']}):** {f_base['validation_result']}",
+                f"- **Retest Validation ({run_d['run_id']}):** {f_retest['validation_result']}",
                 "",
             ]
         )
@@ -779,7 +878,7 @@ def render_markdown_reports(
             "## 5. Reviewable Configuration Diffs (Before vs. After)",
             "",
             "### 5.1 AD CS Template `Vantage-UserAuth` Diff",
-            "| Attribute | Run A / B (Baseline) | Run C / D (Hardened) |",
+            f"| Attribute | {run_a['run_id']} | {run_d['run_id']} |",
             "| :--- | :--- | :--- |",
             f"| `EnrolleeSuppliesSubject` (`CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT`) | `{adcs_before.get('enrollee_supplies_subject')}` | `{adcs_after.get('enrollee_supplies_subject')}` |",
             f"| `SubjectFromDirectory` | `{adcs_before.get('subject_from_directory')}` | `{adcs_after.get('subject_from_directory')}` |",
@@ -787,12 +886,12 @@ def render_markdown_reports(
             f"| `EnrollmentPrincipals` | `{adcs_before.get('enrollment_principals')}` | `{adcs_after.get('enrollment_principals')}` |",
             "",
             "### 5.2 Secondary Directory ACL Diff (`OU=Tier0,DC=corp,DC=vantage,DC=local`)",
-            f"- **Before (Run A/B):** `{acl_before.get('overbroad_aces')}`",
-            f"- **After (Run C/D):** `{acl_after.get('overbroad_aces')}` (Overbroad `WriteDacl`/`GenericWrite` for `CORP\\Corp-Support` removed).",
+            f"- **Before ({run_a['run_id']}):** `{acl_before.get('overbroad_aces')}`",
+            f"- **After ({run_d['run_id']}):** `{acl_after.get('overbroad_aces')}`",
             "",
             "### 5.3 Pilot GPO Diff (`GPO-Tier0-Logon-Isolation`)",
-            f"- **Before (Run A/B):** `linked={gpo_before.get('linked')}`, `deny_interactive_logon_on_wks={gpo_before.get('deny_interactive_logon_on_wks')}`",
-            f"- **After (Run C/D):** `linked={gpo_after.get('linked')}`, `deny_interactive_logon_on_wks={gpo_after.get('deny_interactive_logon_on_wks')}`, `protected_users_enforced={gpo_after.get('protected_users_enforced')}`",
+            f"- **Before ({run_a['run_id']}):** `linked={gpo_before.get('linked')}`, `deny_interactive_logon_on_wks={gpo_before.get('deny_interactive_logon_on_wks')}`",
+            f"- **After ({run_d['run_id']}):** `linked={gpo_after.get('linked')}`, `deny_interactive_logon_on_wks={gpo_after.get('deny_interactive_logon_on_wks')}`, `protected_users_enforced={gpo_after.get('protected_users_enforced')}`",
             "",
             "## 6. Kerberos Telemetry Study Summary (v1)",
             "- Event `4768` (AS-REQ TGT), `4769` (TGS-REQ service ticket), and `4624` (Logon) are captured during `T-17` on `dc01` to establish normal Kerberos authentication baselines alongside AD CS issuance logs (`4886`/`4887`). See `docs/kerberos-telemetry-study.md` for full field-level breakdown.",
@@ -851,9 +950,7 @@ def render_portfolio(
         drift_diff = diff_runs(drift_pair[0], drift_pair[1])
         write_json(out_dir / "regression-diff.json", drift_diff)
 
-    by_id = {b["run_id"]: b for b in bundles}
-    run_a = by_id.get("run-A-baseline", bundles[0])
-    run_d = by_id.get("run-D-combined-hardened", bundles[-1])
+    run_a, _, _, run_d = _select_factorial_roles(bundles)
 
     render_baseline_vs_hardened_svg(run_a, run_d, out_dir / "attack-path-baseline-vs-hardened.svg")
     render_zones_and_tiers_svg(out_dir / "architecture-zones-and-tiers.svg")

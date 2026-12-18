@@ -136,7 +136,12 @@ def run_probes(
             if ok:
                 any_allowed = True
 
-        observed = "allow" if any_allowed else "deny"
+        # Without a matching fw01 log record, a failed/timed-out probe cannot distinguish
+        # firewall denial from a closed target listener or routing issue.
+        observed = "allow" if any_allowed else "inconclusive"
+        detail_msg = "; ".join(port_details)
+        if not any_allowed:
+            detail_msg += " (no connection succeeded; inconclusive pending fw01 log confirmation)"
         results.append(
             {
                 "test_id": test["test_id"],
@@ -149,7 +154,7 @@ def run_probes(
                 "probe_type": test["probe_type"],
                 "expected_outcome": test["expected_outcome"],
                 "observed_outcome": observed,
-                "detail": "; ".join(port_details),
+                "detail": detail_msg,
                 "latency_ms": round(max(latencies) if latencies else 0.0, 2),
             }
         )

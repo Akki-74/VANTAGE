@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_utc": "2026-12-16T22:00:03.612712Z",
+  "generated_utc": "2026-12-17T13:54:32.186276Z",
   "baseline_run_id": "run-D-combined-hardened",
   "candidate_run_id": "run-E-drift-regression",
   "regression_detected": true,
@@ -14,6 +14,8 @@
     "T-01"
   ],
   "broken_approved_workflows": [],
+  "lost_verification_tests": [],
+  "regressed_identity_controls": [],
   "newly_exposed_tier0_pairs": [],
   "changed_edges": [
     {

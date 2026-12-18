@@ -348,7 +348,7 @@
       "passed": false,
       "rule_id": "ID-ADCS-TEMPLATE-ACL",
       "evidence_ref": "EV-CA-EVENTS",
-      "notes": "Out-of-scope enrollment attempt by CORP\\j.miller"
+      "notes": "Out-of-scope enrollment permitted by template DACL or CA issuance log"
     },
     {
       "test_id": "T-14",
@@ -1092,7 +1092,7 @@
       "remediation_owner": "Identity & PKI Engineering",
       "implementation_order": 3,
       "rollback_step": "Run Invoke-VantageRemediation.ps1 -Mode Rollback -BackupDir <dir> to restore exported template DACL and msPKI-Certificate-Name-Flag.",
-      "validation_result": "FAIL: Out-of-scope enrollment T-13 allowed and EnrolleeSuppliesSubject active (T-14)."
+      "validation_result": "FAIL: Out-of-scope enrollment T-13 allowed and/or EnrolleeSuppliesSubject active (T-14)."
     },
     {
       "finding_id": "F-04",

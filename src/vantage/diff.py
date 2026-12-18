@@ -19,16 +19,32 @@ def diff_runs(baseline_path: Path, candidate_path: Path) -> dict[str, Any]:
 
     newly_allowed_deny_tests: list[str] = []
     broken_approved_workflows: list[str] = []
+    lost_verification_tests: list[str] = []
+    regressed_identity_controls: list[str] = []
 
     for tid, c_test in sorted(cand_tests.items()):
         b_test = base_tests.get(tid)
+        if c_test.get("observed_outcome") == "inconclusive" and (
+            b_test is None
+            or b_test.get("observed_outcome") != "inconclusive"
+            or c_test.get("category") in {"deny_cross_zone", "approved_workflow", "identity_control"}
+        ):
+            lost_verification_tests.append(tid)
         if not b_test:
             continue
         if c_test["category"] == "deny_cross_zone":
             if b_test["observed_outcome"] != "allow" and c_test["observed_outcome"] == "allow":
                 newly_allowed_deny_tests.append(tid)
-        elif c_test["category"] == "approved_workflow" and b_test["passed"] and not c_test["passed"]:
-            broken_approved_workflows.append(tid)
+        elif c_test["category"] == "approved_workflow":
+            if b_test["passed"] and not c_test["passed"]:
+                broken_approved_workflows.append(tid)
+        elif (
+            c_test["category"] == "identity_control"
+            and b_test["passed"]
+            and not c_test["passed"]
+            and c_test.get("observed_outcome") != "inconclusive"
+        ):
+            regressed_identity_controls.append(tid)
 
     base_pairs = set(base["metrics"]["modeled_tier0_exposure"]["pair_list"])
     cand_pairs = set(cand["metrics"]["modeled_tier0_exposure"]["pair_list"])
@@ -77,13 +93,20 @@ def diff_runs(baseline_path: Path, candidate_path: Path) -> dict[str, Any]:
     regression = bool(
         newly_allowed_deny_tests
         or broken_approved_workflows
+        or lost_verification_tests
+        or regressed_identity_controls
         or newly_exposed_pairs
+        or cm["unexpected_cross_zone_reachability"].get("inconclusive_count", 0) > 0
         or cm["evidence_coverage"]["coverage_pct"] < 100.0
     )
 
     reasons: list[str] = []
     if newly_allowed_deny_tests:
         reasons.append(f"newly allowed deny tests: {', '.join(newly_allowed_deny_tests)}")
+    if lost_verification_tests:
+        reasons.append(f"lost verification (inconclusive): {', '.join(lost_verification_tests)}")
+    if regressed_identity_controls:
+        reasons.append(f"regressed identity controls: {', '.join(regressed_identity_controls)}")
     if newly_exposed_pairs:
         reasons.append(f"newly exposed Tier-0 pairs: {', '.join(newly_exposed_pairs)}")
     if broken_approved_workflows:
@@ -106,6 +129,8 @@ def diff_runs(baseline_path: Path, candidate_path: Path) -> dict[str, Any]:
         "metric_deltas": metric_deltas,
         "newly_allowed_deny_tests": newly_allowed_deny_tests,
         "broken_approved_workflows": broken_approved_workflows,
+        "lost_verification_tests": lost_verification_tests,
+        "regressed_identity_controls": regressed_identity_controls,
         "newly_exposed_tier0_pairs": newly_exposed_pairs,
         "changed_edges": changed_edges,
         "summary": summary,

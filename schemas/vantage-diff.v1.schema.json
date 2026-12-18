@@ -40,6 +40,8 @@
     },
     "newly_allowed_deny_tests": { "type": "array", "items": { "type": "string" } },
     "broken_approved_workflows": { "type": "array", "items": { "type": "string" } },
+    "lost_verification_tests": { "type": "array", "items": { "type": "string" } },
+    "regressed_identity_controls": { "type": "array", "items": { "type": "string" } },
     "newly_exposed_tier0_pairs": { "type": "array", "items": { "type": "string" } },
     "changed_edges": {
       "type": "array",

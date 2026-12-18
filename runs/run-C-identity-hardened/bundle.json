@@ -348,7 +348,7 @@
       "passed": true,
       "rule_id": "ID-ADCS-TEMPLATE-ACL",
       "evidence_ref": "EV-CA-EVENTS",
-      "notes": "Out-of-scope enrollment attempt by CORP\\j.miller"
+      "notes": "Observed denied CA request for out-of-scope CORP\\j.miller"
     },
     {
       "test_id": "T-14",

@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-    Exports AD CS template configuration, OU=Tier0 ACLs, GPO state, and DC/CA Security events
-    into the exact file structure consumed by `vantage ingest`.
+    Exports AD CS template configuration, OU=Tier0 ACLs, GPO state, DC Security events,
+    and AD CS Certificate Services events (4886, 4887, 4888, 4898) into the exact file
+    structure consumed by `vantage ingest`.
 #>
 [CmdletBinding()]
 param(
@@ -9,7 +10,10 @@ param(
     [string]$RunId,
     [Parameter(Mandatory = $true)]
     [string]$OutDir,
-    [int]$LookbackMinutes = 30
+    [int]$LookbackMinutes = 30,
+    [string]$DcHost = "localhost",
+    [string]$CaHost = "ca01.corp.vantage.local",
+    [string]$CaConfig = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -44,22 +48,106 @@ $WksOU = "OU=Workstations,$DomainDN"
 $Gpo = Get-GPO -Name $GpoName -ErrorAction SilentlyContinue
 $Links = if ($Gpo) { (Get-GPInheritance -Target $WksOU).GpoLinks | Where-Object { $_.DisplayName -eq $GpoName -and $_.Enabled } } else { @() }
 @{
-    gpo_name                    = $GpoName
-    linked                      = [bool]$Links
-    target_ou                   = $WksOU
+    gpo_name                      = $GpoName
+    linked                        = [bool]$Links
+    target_ou                     = $WksOU
     deny_interactive_logon_on_wks = if ($Links) { @("CORP\Domain Admins", "CORP\Enterprise Admins", "CORP\t0-admin") } else { @() }
-    protected_users_enforced    = [bool](Get-ADGroupMember "Protected Users" -ErrorAction SilentlyContinue | Where-Object { $_.SamAccountName -eq "t0-admin" })
+    protected_users_enforced      = [bool](Get-ADGroupMember "Protected Users" -ErrorAction SilentlyContinue | Where-Object { $_.SamAccountName -eq "t0-admin" })
 } | ConvertTo-Json -Depth 4 | Out-File -Encoding utf8 (Join-Path $OutDir "gpo-settings.json")
 
-# 4. Security & CA events (4768, 4769, 4624, 4886, 4887)
-$SecIds = @(4768, 4769, 4624)
-$Events = Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = $SecIds; StartTime = $Since } -ErrorAction SilentlyContinue |
-    Select-Object -First 50 @{N="event_id";E={$_.Id}}, @{N="timestamp_utc";E={$_.TimeCreated.ToUniversalTime().ToString("o")}}, @{N="summary";E={$_.Message.Split("`n")[0]}}
+# 4. DC Security events (4768, 4769, 4624, 4771)
+$SecIds = @(4768, 4769, 4624, 4771)
+$DcQueryParams = @{
+    FilterHashtable = @{ LogName = "Security"; Id = $SecIds; StartTime = $Since }
+    ErrorAction     = "SilentlyContinue"
+}
+if ($DcHost -and $DcHost -ne "localhost" -and $DcHost -ne $env:COMPUTERNAME) {
+    $DcQueryParams["ComputerName"] = $DcHost
+}
+$Events = Get-WinEvent @DcQueryParams | Select-Object -First 100 | ForEach-Object {
+    @{
+        event_id      = $_.Id
+        host          = $_.MachineName
+        timestamp_utc = $_.TimeCreated.ToUniversalTime().ToString("o")
+        summary       = ($_.Message -split "`r?`n")[0]
+    }
+}
+
+# 5. AD CS Security events (4886 Received, 4887 Issued, 4888 Denied, 4898 Template Loaded)
+$CaIds = @(4886, 4887, 4888, 4898)
+$CaQueryParams = @{
+    FilterHashtable = @{ LogName = "Security"; Id = $CaIds; StartTime = $Since }
+    ErrorAction     = "SilentlyContinue"
+}
+if ($CaHost -and $CaHost -ne "localhost" -and $CaHost -ne $env:COMPUTERNAME) {
+    $CaQueryParams["ComputerName"] = $CaHost
+}
+
+$CaEvents = @()
+$RawCaWinEvents = Get-WinEvent @CaQueryParams
+if ($RawCaWinEvents) {
+    foreach ($ev in ($RawCaWinEvents | Select-Object -First 100)) {
+        $xml = [xml]$ev.ToXml()
+        $dataMap = @{}
+        foreach ($d in $xml.Event.EventData.Data) {
+            if ($d.Name) { $dataMap[$d.Name] = $d.'#text' }
+        }
+        $status = switch ($ev.Id) {
+            4887 { "issued" }
+            4888 { "denied" }
+            4886 { "received" }
+            4898 { "template_loaded" }
+            default { "observed" }
+        }
+        $CaEvents += @{
+            event_id      = $ev.Id
+            host          = $ev.MachineName
+            timestamp_utc = $ev.TimeCreated.ToUniversalTime().ToString("o")
+            requester     = $dataMap["Requester"]
+            template      = $dataMap["Template"]
+            subject       = $dataMap["Subject"]
+            request_id    = $dataMap["RequestId"]
+            status        = $status
+        }
+    }
+}
+elseif (Get-Command certutil -ErrorAction SilentlyContinue) {
+    # Fallback: query CA database directly via certutil -view if Security log remote query is unavailable
+    $CertArgs = @("-view", "-restrict", "NotBefore>=$($Since.ToString('g'))", "-out", "RequestID,RequesterName,CertificateTemplate,Disposition,CommonName")
+    if ($CaConfig) { $CertArgs = @("-config", $CaConfig) + $CertArgs }
+    $ViewLines = & certutil @CertArgs 2>$null
+    $cur = @{}
+    foreach ($line in $ViewLines) {
+        if ($line -match "Request ID:\s+0x([0-9a-fA-F]+)\s+\((\d+)\)") {
+            if ($cur.ContainsKey("requester") -and $cur.ContainsKey("status")) { $CaEvents += $cur }
+            $cur = @{
+                event_id      = 4887
+                host          = $CaHost
+                timestamp_utc = (Get-Date).ToUniversalTime().ToString("o")
+                request_id    = $Matches[2]
+            }
+        }
+        elseif ($line -match "Requester Name:\s+`"?([^`"\r\n]+)`"?") { $cur["requester"] = $Matches[1].Trim() }
+        elseif ($line -match "Certificate Template:\s+`"?([^`"\r\n]+)`"?") { $cur["template"] = $Matches[1].Trim() }
+        elseif ($line -match "Issued Common Name:\s+`"?([^`"\r\n]+)`"?") { $cur["subject"] = $Matches[1].Trim() }
+        elseif ($line -match "Request Disposition:\s+0x([0-9a-fA-F]+)") {
+            $disp = [Convert]::ToInt32($Matches[1], 16)
+            if ($disp -eq 20) { $cur["status"] = "issued"; $cur["event_id"] = 4887 }
+            elseif ($disp -in @(30, 31)) { $cur["status"] = "denied"; $cur["event_id"] = 4888 }
+            else { $cur["status"] = "disposition_$disp" }
+        }
+    }
+    if ($cur.ContainsKey("requester") -and $cur.ContainsKey("status")) { $CaEvents += $cur }
+}
+
+if (-not $CaEvents -or $CaEvents.Count -eq 0) {
+    Write-Warning "[Export] No AD CS events (4886/4887/4888/4898) retrieved from '$CaHost'. Run with -CaHost <CA_HOSTNAME> or execute directly on ca01 so T-10/T-13 verify from live CA records."
+}
 
 @{
     run_id    = $RunId
     events    = @($Events)
-    ca_events = @()
+    ca_events = @($CaEvents)
 } | ConvertTo-Json -Depth 5 | Out-File -Encoding utf8 (Join-Path $OutDir "security-events.json")
 
-Write-Host "[Export] Live AD/AD CS evidence written to $OutDir"
+Write-Host "[Export] Live AD/AD CS evidence written to $OutDir (events=$($Events.Count), ca_events=$($CaEvents.Count))"
